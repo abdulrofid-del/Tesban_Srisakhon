@@ -1348,7 +1348,7 @@ async function boot(){
     if(e.status===401){ TOKEN=''; try{ localStorage.removeItem('ssk-token'); }catch(x){} return showLogin(); }
     toast('⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: '+e.message); render();
   }
-  setInterval(()=>{ if(document.hidden||!ME) return; pull().then(ch=>{ if(ch) safeRender(); }).catch(()=>setSync('err','⚠️ ออฟไลน์')); },15000);
+  setInterval(()=>{ if(document.hidden||!ME) return; pull().then(ch=>{ if(ch) safeRender(); }).catch(()=>setSync('err','⚠️ ออฟไลน์')); },60000);
   window.addEventListener('focus',()=>{ if(ME) pull().then(ch=>{ if(ch) safeRender(); }).catch(()=>{}); });
   window.addEventListener('beforeunload',e=>{ if(MODE==='cloud'&&(pushing||pending())){ e.preventDefault(); e.returnValue=''; } });
 }
