@@ -138,6 +138,17 @@ textarea.in{min-height:70px;resize:vertical}
 .vtabs button .n{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:12px;flex-shrink:0}
 .vpaper{flex:1;overflow:auto;padding:24px 12px}
 .vnote{background:#fff7e6;color:#7c3a03;font-size:13px;padding:6px 14px}
+#auth{position:fixed;inset:0;z-index:300;background:linear-gradient(135deg,#0f1d3d,#1e3a8a);display:flex;align-items:center;justify-content:center;padding:16px}
+#auth.hidden{display:none}
+.abox{background:#fff;border-radius:18px;padding:28px 26px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.abox h2{margin:6px 0 4px;font-size:21px;text-align:center}
+.abox .sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:18px}
+.abox .logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#f5c542,#c99a06);display:grid;place-items:center;font-size:30px;margin:0 auto}
+.abox .in{margin-bottom:12px}
+.abox .err{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:999px;background:#f2f4f7;color:#475467;white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.busy{background:var(--infobg);color:var(--info)}.chip.err{background:var(--badbg);color:var(--bad)}
+body.ro #view .btn.pri,body.ro #view .btn.ok,body.ro #view .btn.bad,body.ro #view .btn.warn,body.ro #top .btn.pri,body.ro #nav a[href="#new"]{display:none}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;z-index:200;opacity:0;transition:.25s;pointer-events:none;font-size:14px}
 #toast.show{opacity:1}
 @media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -186,13 +197,15 @@ textarea.in{min-height:70px;resize:vertical}
       <button id="menuBtn" onclick="document.getElementById('nav').classList.toggle('open')">☰ เมนู</button>
     </div>
     <nav id="nav"></nav>
-    <div class="side-foot">ทำงานในเครื่องนี้ ไม่ต้องใช้อินเทอร์เน็ต<br>ข้อมูลอยู่ในเบราว์เซอร์นี้ · <a href="#settings">สำรองข้อมูล</a><br><a href="../index.html">← กลับหน้าเว็บเทศบาล</a></div>
+    <div class="side-foot"><span id="footMode">ทำงานในเครื่องนี้ ไม่ต้องใช้อินเทอร์เน็ต<br>ข้อมูลอยู่ในเบราว์เซอร์นี้</span> · <a href="#settings">สำรองข้อมูล</a><br><a href="../index.html">← กลับหน้าเว็บเทศบาล</a></div>
   </aside>
   <main>
     <header id="top">
       <h1 id="pageTitle">แดชบอร์ด</h1>
       <label class="small muted">ปีงบประมาณ</label>
       <select id="fySel" class="in" style="width:auto" onchange="S.viewFY=+this.value;save();render()"></select>
+      <span id="syncChip" class="chip" style="display:none"></span>
+      <span id="userChip" class="chip" style="display:none"></span>
       <a class="btn pri" href="#new" onclick="newWizard()">＋ สร้างรายการ</a>
     </header>
     <div id="view"></div>
@@ -201,6 +214,7 @@ textarea.in{min-height:70px;resize:vertical}
 <div id="modal" class="hidden"></div>
 <div id="viewer" class="hidden"></div>
 <div id="toast"></div>
+<div id="auth" class="hidden"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
 
@@ -225,14 +239,14 @@ let S = load();
 function load(){
   let d=null; try{ d=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
   d = d || {};
-  d.settings = Object.assign(clone(DEF), d.settings||{});
-  d.settings.th = Object.assign({}, DEF.th, d.settings.th||{});
-  d.settings.checks = Object.assign({}, DEF.checks, d.settings.checks||{});
+  d.settings = mergeSettings(d.settings);
   ['procs','assets','stock','stockTx'].forEach(k=>d[k]=d[k]||[]);
   d.viewFY = d.viewFY || fyOf(today());
   return d;
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('⚠️ บันทึกไม่สำเร็จ: พื้นที่เบราว์เซอร์เต็ม — ลองลดขนาดรูปตราครุฑหรือสำรองข้อมูลแล้วล้าง'); } }
+function mergeSettings(x){ const s=Object.assign(clone(DEF), x||{}); s.th=Object.assign({}, DEF.th, (x||{}).th||{}); s.checks=Object.assign({}, DEF.checks, (x||{}).checks||{}); return s; }
+function replaceData(d){ ['procs','assets','stock','stockTx'].forEach(k=>S[k]=d[k]||[]); S.settings=mergeSettings(d.settings); save(); render(); }
+function save(){ if(MODE==='cloud') schedulePush(); try{ localStorage.setItem(MODE==='cloud'?KEY+'-cloud':KEY, JSON.stringify(S)); }catch(e){ toast('⚠️ บันทึกไม่สำเร็จ: พื้นที่เบราว์เซอร์เต็ม — ลองลดขนาดรูปตราครุฑหรือสำรองข้อมูลแล้วล้าง'); } }
 
 /* ===================== ตัวช่วย ===================== */
 const $ = s => document.querySelector(s);
@@ -267,7 +281,7 @@ function download(name, content, type){ const blob = content instanceof Blob ? c
 function tag(text,cls){ return `<span class="tag ${cls}">${esc(text)}</span>`; }
 function procsFY(fy=S.viewFY){ return S.procs.filter(p=>p.fy===fy).sort((a,b)=>b.no-a.no); }
 function getP(id){ return S.procs.find(p=>p.id===id); }
-function log(p,msg){ (p.history=p.history||[]).push({t:new Date().toISOString(), msg}); }
+function log(p,msg){ (p.history=p.history||[]).push({t:new Date().toISOString(), msg: msg+(ME?' — '+ME.name:'')}); }
 
 /* ===================== วิธีจัดซื้อจัดจ้างตามวงเงิน ===================== */
 function tiers(){
@@ -868,7 +882,7 @@ function pAudit(){
    <div class="nums"><div><button class="btn" onclick="openDocs([docAuditReport()],null,'รายงานความพร้อม')">📄 พิมพ์รายงาน</button></div></div></div>
   <div class="grid g2" style="align-items:start">
    <div class="card"><h2>🏛️ ระดับหน่วยงาน <span class="hint">(ติ๊กเมื่อดำเนินการแล้ว)</span></h2><ul class="chk">
-    ${orgAudit().map(x=>`<li><input type="checkbox" ${x[3]?'checked':''} onchange="S.settings.checks['${x[0]}']=this.checked;save();render()"><div>${esc(x[1])}${x[2]?`<small>${esc(x[2])}</small>`:''}</div></li>`).join('')}
+    ${orgAudit().map(x=>`<li><input type="checkbox" ${x[3]?'checked':''} ${canSettings()?'':'disabled'} onchange="S.settings.checks['${x[0]}']=this.checked;save();render()"><div>${esc(x[1])}${x[2]?`<small>${esc(x[2])}</small>`:''}</div></li>`).join('')}
     <li><span class="ico">${S.stock.some(s=>num(s.qty)<=num(s.min))?'❌':'✅'}</span><div>วัสดุไม่ต่ำกว่าจุดสั่งซื้อ<small>บัญชีวัสดุเป็นปัจจุบัน</small></div></li></ul></div>
    <div class="card"><h2>⚠️ รายการต้องแก้ ${tag(fix.length,'t-bad')}</h2>
     ${fix.length?fix.map(x=>`<div class="alert warn"><div><b>#${x.p.no} ${esc(x.p.title)}</b><div class="small">${x.r.filter(r=>!r[1]).map(r=>'✗ '+r[0]).join(' · ')}</div></div><button class="btn sm go" onclick="manage('${x.p.id}')">แก้ไข</button></div>`).join(''):'<div class="empty"><div class="e">🎉</div>ทุกรายการครบถ้วน</div>'}</div></div>
@@ -900,6 +914,7 @@ function pReport(){
 /* ===================== หน้า: ตั้งค่า ===================== */
 function pSettings(){
   const s=S.settings, th=s.th;
+  if(!canSettings()) return cloudSettingsCards()+`<div class="alert info">🔒 การตั้งค่าหน่วยงานแก้ไขได้เฉพาะผู้ดูแลระบบ</div>`;
   const f=(lbl,key,ph='',type='text')=>`<div><label class="f">${lbl}</label><input class="in" type="${type}" value="${esc(s[key])}" placeholder="${ph}" onchange="S.settings['${key}']=${type==='number'?'num(this.value)':'this.value'};save()"></div>`;
   const t=(lbl,key,hint='')=>`<div><label class="f">${lbl}</label><input class="in" type="number" value="${th[key]}" onchange="S.settings.th['${key}']=num(this.value);save()">${hint?`<div class="hint">${hint}</div>`:''}</div>`;
   return `<div class="card"><h2>🏛️ ข้อมูลหน่วยงาน</h2><div class="grid g3">
@@ -921,12 +936,13 @@ function pSettings(){
    ${t('ต้องวางหลักประกัน เมื่อเกิน','guarantee')}${t('อัตราหลักประกัน (%)','guarRate')}${t('ผู้ตรวจรับ 1 คน ถ้าไม่เกิน','singleInspector')}${t('ครุภัณฑ์ เมื่อราคาต่อหน่วยตั้งแต่','assetMin')}
    ${t('หัก ณ ที่จ่าย เมื่อตั้งแต่ (บาท)','whtMin')}${t('อัตราหัก ณ ที่จ่าย (%)','whtRate')}</div>
    <div class="hint" style="margin-top:8px">⚠️ ค่าเริ่มต้นเป็นแนวทางทั่วไป โปรดตรวจสอบกับระเบียบ/หนังสือสั่งการฉบับล่าสุดของกรมบัญชีกลาง กรมส่งเสริมการปกครองท้องถิ่น และกรมสรรพากร</div></div>
-  <div class="card"><h2>💾 สำรอง / กู้คืนข้อมูล</h2><div class="alert warn">ข้อมูลเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น — ควรสำรองเป็นไฟล์สม่ำเสมอ และอย่าล้างข้อมูลเบราว์เซอร์</div>
-   <div class="row"><button class="btn pri" onclick="backup()">⬇️ ดาวน์โหลดไฟล์สำรอง (.json)</button><button class="btn" onclick="$('#jsonIn').click()">⬆️ กู้คืนจากไฟล์</button><span class="sp"></span><button class="btn" onclick="loadSample()">🧪 โหลดข้อมูลตัวอย่าง</button><button class="btn bad" onclick="if(confirm('ล้างข้อมูลทั้งหมด? (ควรสำรองก่อน)')){localStorage.removeItem(KEY);S=load();render();toast('ล้างข้อมูลแล้ว')}">🗑 ล้างข้อมูลทั้งหมด</button></div></div>`;
+  ${cloudSettingsCards()}
+  <div class="card"><h2>💾 สำรอง / กู้คืนข้อมูล</h2>${MODE==='cloud'?'<div class="alert info">☁️ ข้อมูลเก็บบนฐานข้อมูลกลาง ทุกคนเห็นข้อมูลชุดเดียวกัน — แนะนำดาวน์โหลดไฟล์สำรองเดือนละครั้ง</div>':'<div class="alert warn">ข้อมูลเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น — ควรสำรองเป็นไฟล์สม่ำเสมอ และอย่าล้างข้อมูลเบราว์เซอร์</div>'}
+   <div class="row"><button class="btn pri" onclick="backup()">⬇️ ดาวน์โหลดไฟล์สำรอง (.json)</button><button class="btn" onclick="$('#jsonIn').click()">⬆️ กู้คืนจากไฟล์</button><span class="sp"></span><button class="btn" onclick="loadSample()">🧪 โหลดข้อมูลตัวอย่าง</button><button class="btn bad" onclick="if(confirm('ล้างข้อมูลทั้งหมด? (ควรสำรองก่อน)'+(MODE==='cloud'?'\\nข้อมูลของทุกคนในฐานข้อมูลกลางจะถูกลบ':''))){replaceData({});toast('ล้างข้อมูลแล้ว')}">🗑 ล้างข้อมูลทั้งหมด</button></div></div>`;
 }
 function uploadGaruda(){ const fi=$('#fileIn'); fi.value=''; fi.onchange=()=>{ const f=fi.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const sc=Math.min(1,300/Math.max(img.width,img.height)); const cv=document.createElement('canvas'); cv.width=img.width*sc; cv.height=img.height*sc; cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); S.settings.garuda=cv.toDataURL('image/png'); save(); render(); if(!$('#viewer').classList.contains('hidden')) showDoc(V.i); toast('อัปโหลดตราครุฑแล้ว'); }; img.src=r.result; }; r.readAsDataURL(f); }; fi.click(); }
 function backup(){ download(`สำรองข้อมูลพัสดุ_${today()}.json`, JSON.stringify(S,null,1),'application/json'); }
-$('#jsonIn').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.procs||!d.settings) throw 0; if(!confirm('กู้คืนจะเขียนทับข้อมูลปัจจุบัน ดำเนินการต่อ?')) return; localStorage.setItem(KEY,JSON.stringify(d)); S=load(); render(); toast('กู้คืนข้อมูลแล้ว'); }catch(x){ toast('ไฟล์ไม่ถูกต้อง'); } e.target.value=''; }; r.readAsText(f); };
+$('#jsonIn').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.procs||!d.settings) throw 0; if(!confirm('กู้คืนจะเขียนทับข้อมูลปัจจุบัน ดำเนินการต่อ?')) return; replaceData(d); toast('กู้คืนข้อมูลแล้ว'); }catch(x){ toast('ไฟล์ไม่ถูกต้อง'); } e.target.value=''; }; r.readAsText(f); };
 
 /* ===================== เอกสาร ===================== */
 const dl = (t,w) => `<span class="dl">${t||'&nbsp;'.repeat(w||30)}</span>`;
@@ -1177,7 +1193,166 @@ function loadSample(){
   S.viewFY=fy; save(); render(); toast('โหลดข้อมูลตัวอย่างแล้ว');
 }
 
-render();
+/* ===================== โหมดใช้งานร่วมกัน (ฐานข้อมูลกลาง) ===================== */
+const API='/api/sync', COLS=['procs','assets','stock','stockTx'], ROLE_TH={admin:'ผู้ดูแลระบบ',staff:'เจ้าหน้าที่',viewer:'ดูอย่างเดียว'};
+let MODE='local', NOSTORE=false, ME=null, TOKEN='', REV=0, SNAP=null, pushing=false, pushT=null, SETUPKEY=false;
+try{ TOKEN=localStorage.getItem('ssk-token')||''; }catch(e){}
+function canSettings(){ return MODE!=='cloud' || (ME&&ME.role==='admin'); }
+async function api(a, body, qs=''){
+  const res=await fetch(API+'?a='+a+qs,{method:body?'POST':'GET',headers:Object.assign({'Content-Type':'application/json'},TOKEN?{Authorization:'Bearer '+TOKEN}:{}),body:body?JSON.stringify(body):undefined});
+  let j={}; try{ j=await res.json(); }catch(e){ if(res.ok) throw Object.assign(new Error('ไม่ใช่ API'),{status:404}); }
+  if(!res.ok){ throw Object.assign(new Error(j.error||('HTTP '+res.status)),{status:res.status,body:j}); }
+  return j;
+}
+function setSync(st,txt){ const c=$('#syncChip'); if(MODE!=='cloud'){ c.style.display='none'; return; } c.style.display=''; c.className='chip '+st; c.textContent=txt||({ok:'☁️ ซิงก์แล้ว',busy:'⏳ กำลังบันทึก…',err:'⚠️ ยังไม่ได้บันทึก — กำลังลองใหม่'}[st]); }
+function snapOf(){ const o={}; COLS.forEach(c=>{ o[c]={}; S[c].forEach(r=>o[c][r.id]=JSON.stringify(r)); }); o.settings=JSON.stringify(S.settings); return o; }
+function diff(){
+  const now=snapOf(), ch=[];
+  COLS.forEach(c=>{ for(const id in now[c]) if(now[c][id]!==SNAP[c][id]) ch.push({col:c,id,data:JSON.parse(now[c][id])}); for(const id in SNAP[c]) if(!(id in now[c])) ch.push({col:c,id,data:null}); });
+  let settings=null;
+  if(now.settings!==SNAP.settings){ if(ME.role==='admin') settings=S.settings; else { S.settings=mergeSettings(JSON.parse(SNAP.settings)); now.settings=SNAP.settings; } }
+  return {ch,settings,now};
+}
+function pending(){ return SNAP && (()=>{ const d=diff(); return d.ch.length||d.settings; })(); }
+function schedulePush(){ clearTimeout(pushT); setSync('busy'); pushT=setTimeout(push,400); }
+async function push(){
+  if(MODE!=='cloud'||!SNAP) return;
+  if(pushing){ schedulePush(); return; }
+  const d=diff();
+  if(!d.ch.length&&!d.settings){ setSync('ok'); return; }
+  if(ME.role==='viewer'){ toast('🔒 บัญชีนี้มีสิทธิ์ดูอย่างเดียว — การแก้ไขไม่ถูกบันทึก'); REV=0; SNAP=null; await pull(); render(); return; }
+  pushing=true;
+  try{
+    const r=await api('push',{changes:d.ch,settings:d.settings});
+    const stale = r.rev!==REV+1; REV = stale ? 0 : r.rev; SNAP=d.now; let ren=false;
+    Object.entries(r.assigned||{}).forEach(([id,no])=>{ const p=getP(id); if(p&&p.no!==no){ p.no=no; ren=true; } if(p) SNAP.procs[id]=JSON.stringify(p); });
+    try{ localStorage.setItem(KEY+'-cloud',JSON.stringify(S)); }catch(e){}
+    setSync('ok'); if(ren) safeRender(true);
+    if(stale) setTimeout(()=>pull().then(ch=>{ if(ch) safeRender(); }).catch(()=>{}),50);
+  }catch(e){
+    if(e.status===401){ pushing=false; return showLogin('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบอีกครั้ง (ข้อมูลที่ยังไม่บันทึกจะถูกส่งหลังเข้าสู่ระบบ)'); }
+    if(e.status===403){ toast('🔒 '+e.message); REV=0; SNAP=null; pushing=false; await pull(); safeRender(true); return; }
+    setSync('err'); setTimeout(push,5000);
+  }finally{ pushing=false; }
+}
+async function pull(){
+  if(MODE!=='cloud'||pushing||pending()) return false;
+  const r=await api('pull',null,'&rev='+REV);
+  if(r.same) { setSync('ok'); return false; }
+  if(pushing||pending()) return false;
+  REV=r.rev;
+  COLS.forEach(c=>S[c]=r.data[c]||[]);
+  S.settings=mergeSettings(r.data.settings);
+  S.stockTx.sort((a,b)=>a.date.localeCompare(b.date)); S.stock.sort((a,b)=>String(a.code).localeCompare(String(b.code))); S.assets.sort((a,b)=>String(a.code).localeCompare(String(b.code)));
+  S.stock.forEach(st=>{ st.qty=S.stockTx.filter(t=>t.sid===st.id).reduce((a,t)=>a+(t.type==='in'?num(t.qty):-num(t.qty)),0); });
+  SNAP=snapOf();
+  try{ localStorage.setItem(KEY+'-cloud',JSON.stringify(S)); }catch(e){}
+  setSync('ok'); return true;
+}
+function safeRender(force){
+  const busy=!$('#modal').classList.contains('hidden')||!$('#viewer').classList.contains('hidden')||location.hash==='#new'||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&$('#view').contains(document.activeElement);
+  if(!busy||force&&!(location.hash==='#new')) render(); else setSync('ok','☁️ มีข้อมูลใหม่ — เปลี่ยนหน้าเพื่ออัปเดต');
+}
+function showUser(){
+  const c=$('#userChip');
+  if(MODE!=='cloud'||!ME){ c.style.display='none'; document.body.classList.remove('ro'); return; }
+  c.style.display=''; c.innerHTML=`👤 ${esc(ME.name)} · ${ROLE_TH[ME.role]} <a href="#" onclick="logout();return false" style="margin-left:4px">ออก</a>`;
+  document.body.classList.toggle('ro',ME.role==='viewer');
+  $('#footMode').innerHTML='☁️ ใช้ข้อมูลร่วมกันทุกคน<br>บันทึกอัตโนมัติขึ้นฐานข้อมูลกลาง';
+}
+function authBox(title,sub,inner){ $('#auth').innerHTML=`<div class="abox"><div class="logo">🏛️</div><h2>${title}</h2><div class="sub">${sub}</div>${inner}</div>`; $('#auth').classList.remove('hidden'); const i=$('#auth input'); if(i) i.focus(); }
+function showLogin(msg=''){
+  authBox('ระบบงานพัสดุ', esc(S.settings.orgName||'เทศบาลตำบลศรีสาคร')+' · เข้าสู่ระบบ', `<form onsubmit="doLogin();return false">
+   <label class="f">ชื่อผู้ใช้</label><input class="in" id="lg_u" autocomplete="username" autocapitalize="none">
+   <label class="f">รหัสผ่าน</label><input class="in" id="lg_p" type="password" autocomplete="current-password">
+   <div class="err" id="lg_err">${esc(msg)}</div><button class="btn pri" style="width:100%;justify-content:center;padding:10px">เข้าสู่ระบบ</button></form>
+   <div class="hint" style="text-align:center;margin-top:12px">ลืมรหัสผ่าน? ติดต่อผู้ดูแลระบบให้ตั้งรหัสใหม่</div>`);
+}
+async function doLogin(){
+  const e=$('#lg_err'); e.textContent='กำลังตรวจสอบ…';
+  try{ const r=await api('login',{username:val('lg_u').trim(),password:val('lg_p')}); await signedIn(r); }catch(x){ e.textContent=x.message; }
+}
+function showSetup(){
+  const hasLocal=S.procs.length||S.assets.length||S.stock.length;
+  authBox('ตั้งค่าระบบครั้งแรก','สร้างบัญชีผู้ดูแลระบบ (ทำครั้งเดียว)', `<form onsubmit="doSetup();return false">
+   ${SETUPKEY?`<label class="f">รหัสติดตั้ง (SETUP_KEY)</label><input class="in" id="su_k" type="password">`:''}
+   <label class="f">ชื่อ-สกุล</label><input class="in" id="su_n" placeholder="เช่น นางสาว... (เจ้าหน้าที่พัสดุ)">
+   <label class="f">ชื่อผู้ใช้ (ภาษาอังกฤษ)</label><input class="in" id="su_u" autocapitalize="none" placeholder="เช่น admin">
+   <label class="f">รหัสผ่าน (อย่างน้อย 8 ตัว)</label><input class="in" id="su_p" type="password" autocomplete="new-password">
+   ${hasLocal?`<label class="row small" style="margin-bottom:10px"><input type="checkbox" id="su_imp" checked> นำเข้าข้อมูลเดิมจากเครื่องนี้ (${S.procs.length} รายการจัดซื้อ, ${S.assets.length} ครุภัณฑ์, ${S.stock.length} วัสดุ)</label>`:''}
+   <div class="err" id="su_err"></div><button class="btn pri" style="width:100%;justify-content:center;padding:10px">สร้างบัญชีและเริ่มใช้งาน</button></form>`);
+}
+async function doSetup(){
+  const e=$('#su_err'); e.textContent='กำลังตั้งค่า…';
+  try{ const imp=val('su_imp'); const r=await api('setup',{username:val('su_u').trim(),name:val('su_n').trim(),password:val('su_p'),setupKey:val('su_k'),data:imp?{procs:S.procs,assets:S.assets,stock:S.stock,stockTx:S.stockTx,settings:S.settings}:null}); await signedIn(r); toast('✅ ตั้งค่าระบบเรียบร้อย — เพิ่มบัญชีเจ้าหน้าที่ได้ที่หน้าตั้งค่า'); }catch(x){ e.textContent=x.message; }
+}
+async function signedIn(r){
+  TOKEN=r.token; ME=r.user; try{ localStorage.setItem('ssk-token',TOKEN); }catch(e){}
+  $('#auth').classList.add('hidden'); showUser();
+  if(SNAP && pending()){ await push(); }
+  REV=0; SNAP=null; await pull(); render();
+}
+async function logout(){
+  if(pending()&&!confirm('ยังมีข้อมูลที่ยังไม่ได้บันทึกขึ้นเซิร์ฟเวอร์ ออกจากระบบเลยหรือไม่?')) return;
+  try{ await api('logout',{}); }catch(e){}
+  TOKEN=''; ME=null; SNAP=null; REV=0; try{ localStorage.removeItem('ssk-token'); localStorage.removeItem(KEY+'-cloud'); }catch(e){}
+  showUser(); showLogin();
+}
+let USERS=null;
+function cloudSettingsCards(){
+  if(MODE!=='cloud'){
+    return NOSTORE?`<div class="card"><h2>☁️ ใช้งานร่วมกันหลายคน</h2><div class="alert warn">เว็บนี้รองรับการใช้ข้อมูลร่วมกัน แต่ผู้ดูแลยังไม่ได้เชื่อมต่อฐานข้อมูล — ตอนนี้ข้อมูลจึงเก็บในเครื่องนี้เท่านั้น</div><div class="small">วิธีเชื่อม: เข้า Vercel → โปรเจกต์ → แท็บ <b>Storage</b> → Create Database → <b>Upstash for Redis</b> → Connect Project → แล้วกด Redeploy</div></div>`:'';
+  }
+  const me=`<div class="card"><h2>👤 บัญชีของฉัน</h2><div class="row"><span><b>${esc(ME.name)}</b> (${esc(ME.username)}) · ${ROLE_TH[ME.role]}</span><span class="sp"></span><button class="btn" onclick="pwModal()">🔑 เปลี่ยนรหัสผ่าน</button><button class="btn" onclick="logout()">ออกจากระบบ</button></div></div>`;
+  if(ME.role!=='admin') return me;
+  if(!USERS){ api('users').then(r=>{ USERS=r.users; if(location.hash==='#settings') safeRender(); }).catch(e=>toast(e.message)); }
+  return me+`<div class="card"><h2>👥 ผู้ใช้งานระบบ <span class="sp"></span><button class="btn sm pri" onclick="userModal()">＋ เพิ่มผู้ใช้</button></h2>
+   <div class="hint" style="margin-bottom:8px">ผู้ดูแลระบบ: จัดการทุกอย่าง · เจ้าหน้าที่: สร้าง/แก้ไขรายการ ทะเบียน วัสดุ · ดูอย่างเดียว: เปิดดูและพิมพ์เอกสาร</div>
+   ${USERS?`<div class="tw"><table class="t"><thead><tr><th>ชื่อ</th><th>ชื่อผู้ใช้</th><th>สิทธิ์</th><th></th></tr></thead><tbody>${USERS.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${tag(ROLE_TH[u.role],u.role==='admin'?'t-pur':u.role==='staff'?'t-info':'t-gray')}</td><td style="white-space:nowrap"><button class="btn sm" onclick="userModal('${esc(u.username)}')">✏️ แก้ไข/ตั้งรหัสใหม่</button> ${u.username!==ME.username?`<button class="btn sm bad" onclick="userDel('${esc(u.username)}')">🗑</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted small">กำลังโหลด…</div>'}</div>`;
+}
+function userModal(un){
+  const u=un?USERS.find(x=>x.username===un):{username:'',name:'',role:'staff'};
+  openModal(un?'✏️ แก้ไขผู้ใช้':'＋ เพิ่มผู้ใช้', `<div class="grid g2">
+   <div><label class="f">ชื่อ-สกุล</label><input class="in" id="u_n" value="${esc(u.name)}"></div>
+   <div><label class="f">ชื่อผู้ใช้ (ภาษาอังกฤษ)</label><input class="in" id="u_u" value="${esc(u.username)}" ${un?'disabled':''} autocapitalize="none"></div>
+   <div><label class="f">สิทธิ์</label><select class="in" id="u_r">${Object.entries(ROLE_TH).map(([k,t])=>`<option value="${k}" ${u.role===k?'selected':''}>${t}</option>`).join('')}</select></div>
+   <div><label class="f">${un?'ตั้งรหัสผ่านใหม่ (เว้นว่าง = ไม่เปลี่ยน)':'รหัสผ่าน (อย่างน้อย 8 ตัว)'}</label><input class="in" id="u_p" type="text" autocomplete="off"></div></div>
+   <div class="hint" style="margin-top:8px">แจ้งชื่อผู้ใช้และรหัสผ่านให้เจ้าหน้าที่ แล้วแนะนำให้เปลี่ยนรหัสผ่านเองหลังเข้าสู่ระบบ</div>`,
+   `<button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn pri" onclick="userSave()">บันทึก</button>`);
+}
+async function userSave(){
+  try{ await api('userSave',{username:val('u_u').trim(),name:val('u_n').trim(),role:val('u_r'),password:val('u_p')}); USERS=null; closeModal(); render(); toast('บันทึกผู้ใช้แล้ว'); }catch(e){ toast('⚠️ '+e.message); }
+}
+async function userDel(un){ if(!confirm('ลบผู้ใช้ '+un+'?')) return; try{ await api('userDel',{username:un}); USERS=null; render(); toast('ลบผู้ใช้แล้ว'); }catch(e){ toast('⚠️ '+e.message); } }
+function pwModal(){
+  openModal('🔑 เปลี่ยนรหัสผ่าน', `<label class="f">รหัสผ่านเดิม</label><input class="in" id="pw_o" type="password" autocomplete="current-password"><div style="height:10px"></div><label class="f">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input class="in" id="pw_n" type="password" autocomplete="new-password">`,
+   `<button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn pri" onclick="pwSave()">บันทึก</button>`);
+}
+async function pwSave(){ try{ await api('passwd',{oldPassword:val('pw_o'),newPassword:val('pw_n')}); closeModal(); toast('เปลี่ยนรหัสผ่านแล้ว'); }catch(e){ toast('⚠️ '+e.message); } }
+
+async function boot(){
+  let st=null;
+  if(/^https?:/.test(location.protocol)){
+    try{ st=await api('status'); }catch(e){ if(e.status===503&&e.body&&e.body.nostore) NOSTORE=true; }
+  }
+  if(!st||!st.ok){ MODE='local'; render(); return; }
+  MODE='cloud'; SETUPKEY=!!st.setupKey;
+  if(st.setup){ render(); return showSetup(); }
+  let cached=null; try{ cached=JSON.parse(localStorage.getItem(KEY+'-cloud')); }catch(e){}
+  if(!TOKEN){ return showLogin(); }
+  try{
+    ME=(await api('me')).user; showUser();
+    if(cached){ COLS.forEach(c=>S[c]=cached[c]||[]); S.settings=mergeSettings(cached.settings); }
+    await pull(); render();
+  }catch(e){
+    if(e.status===401){ TOKEN=''; try{ localStorage.removeItem('ssk-token'); }catch(x){} return showLogin(); }
+    toast('⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: '+e.message); render();
+  }
+  setInterval(()=>{ if(document.hidden||!ME) return; pull().then(ch=>{ if(ch) safeRender(); }).catch(()=>setSync('err','⚠️ ออฟไลน์')); },15000);
+  window.addEventListener('focus',()=>{ if(ME) pull().then(ch=>{ if(ch) safeRender(); }).catch(()=>{}); });
+  window.addEventListener('beforeunload',e=>{ if(MODE==='cloud'&&(pushing||pending())){ e.preventDefault(); e.returnValue=''; } });
+}
+boot();
 </script>
 </body>
 </html>
