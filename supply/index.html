@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบงานพัสดุ เทศบาลตำบลศรีสาคร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#1d2433;--muted:#667085;--line:#e4e7ec;--pri:#1e3a8a;--pri2:#2563eb;--side:#0f1d3d;--ok:#15803d;--okbg:#e7f6ec;--warn:#b45309;--warnbg:#fff4de;--bad:#b42318;--badbg:#fdecea;--info:#1d4ed8;--infobg:#e8effd;--gold:#c99a06}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Sarabun,"Noto Sans Thai",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri2)}
+#app{display:flex;min-height:100vh}
+#side{width:252px;flex-shrink:0;background:var(--side);color:#c7d2e6;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.brand .logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#f5c542,#c99a06);display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.brand b{display:block;color:#fff;font-size:15px}
+.brand small{color:#8fa0c2;font-size:12px}
+#menuBtn{display:none;margin-left:auto;background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+#nav{padding:10px 8px;flex:1}
+#nav a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;color:#c7d2e6;text-decoration:none;font-size:14.5px;margin-bottom:2px}
+#nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+#nav a.on{background:#2563eb;color:#fff;font-weight:600}
+#nav .ic{width:22px;text-align:center}
+.side-foot{padding:12px 16px;font-size:12px;color:#7d8db0;border-top:1px solid rgba(255,255,255,.08)}
+.side-foot a{color:#9fb4e0}
+main{flex:1;min-width:0}
+#top{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+#top h1{font-size:19px;margin:0;flex:1;min-width:180px}
+#view{padding:22px 24px 60px;max-width:1280px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 14px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{background:#f7f8fb}
+.btn.pri{background:var(--pri2);border-color:var(--pri2);color:#fff}
+.btn.pri:hover{background:#1d4ed8}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.warn{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.btn.bad{color:var(--bad);border-color:#f5c2bd}
+.btn.sm{padding:4px 9px;font-size:13px;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.card h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h3{font-size:15px;margin:14px 0 8px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi .l{color:var(--muted);font-size:13px}
+.kpi .v{font-size:24px;font-weight:700;margin-top:2px}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#2563eb)}
+.hero{background:linear-gradient(135deg,#0f1d3d,#1e3a8a);color:#fff;border-radius:16px;padding:20px 22px;margin-bottom:18px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.hero h2{margin:0;font-size:20px}
+.hero .sub{color:#b8c6e6;font-size:13.5px}
+.hero .nums{display:flex;gap:26px;flex-wrap:wrap;margin-left:auto}
+.hero .nums div b{display:block;font-size:24px}
+.hero .nums div span{font-size:12px;color:#b8c6e6}
+.ring{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(#f5c542 calc(var(--p)*1%),rgba(255,255,255,.15) 0);display:grid;place-items:center}
+.ring span{width:58px;height:58px;border-radius:50%;background:#16295a;display:grid;place-items:center;font-weight:700}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{background:#f7f8fb;text-align:left;font-weight:600;color:#475467;font-size:13px;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t tr:hover td{background:#fafbfd}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.tw table.t tr:last-child td{border-bottom:none}
+.r{text-align:right}.c{text-align:center}
+.muted{color:var(--muted)}.small{font-size:13px}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-bad{background:var(--badbg);color:var(--bad)}.t-info{background:var(--infobg);color:var(--info)}.t-gray{background:#eef0f4;color:#475467}.t-pur{background:#f1e9fe;color:#6b21a8}
+label.f{display:block;font-size:13.5px;font-weight:600;color:#344054;margin-bottom:4px}
+label.f .req{color:var(--bad)}
+.in,select.in,textarea.in{width:100%;border:1px solid #d0d5dd;border-radius:9px;padding:8px 11px;background:#fff;outline:none}
+.in:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+textarea.in{min-height:70px;resize:vertical}
+.hint{font-size:12.5px;color:var(--muted);margin-top:3px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.alert{border-radius:11px;padding:10px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.alert.ok{background:var(--okbg);color:#14532d}.alert.warn{background:var(--warnbg);color:#7c3a03}.alert.bad{background:var(--badbg);color:#7a1a12}.alert.info{background:var(--infobg);color:#1e3a8a}
+.alert .go{margin-left:auto}
+.steps{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.steps div{flex:1;min-width:150px;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:600;color:var(--muted);display:flex;gap:10px;align-items:center}
+.steps div b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#eef0f4;flex-shrink:0}
+.steps div.on{border-color:var(--pri2);color:var(--pri)}
+.steps div.on b{background:var(--pri2);color:#fff}
+.steps div.done b{background:var(--ok);color:#fff}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:16px;cursor:pointer;text-align:center}
+.pick button.on{border-color:#f59e0b;background:#fffaf0}
+.pick button .e{font-size:30px}
+.pick button b{display:block;margin-top:4px}
+.pick button span{font-size:12.5px;color:var(--muted)}
+.tier{border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:center;opacity:.55}
+.tier.on{opacity:1;border-color:var(--ok);background:var(--okbg)}
+.tier .ic{font-size:22px}
+.tier b{display:block}
+.calc{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px}
+.calc .ln{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}
+.calc .ln.big{font-size:17px;font-weight:700;border-top:1px dashed #cbd2dc;margin-top:6px;padding-top:8px}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.chk li:last-child{border-bottom:none}
+.chk .ico{width:22px;flex-shrink:0;text-align:center}
+.chk small{display:block;color:var(--muted)}
+.tpl{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px;cursor:pointer;text-align:center;transition:.15s}
+.tpl:hover{border-color:var(--pri2);transform:translateY(-2px);box-shadow:0 6px 16px rgba(30,58,138,.08)}
+.tpl .e{font-size:30px}
+.tpl b{display:block;font-size:14px;margin-top:4px}
+.bar{height:8px;background:#eef0f4;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,#2563eb);border-radius:99px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.empty .e{font-size:40px}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto}
+#modal.hidden{display:none}
+.mbox{background:#fff;border-radius:16px;width:100%;max-width:720px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mbox.wide{max-width:1100px}
+.mhead{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.mhead h3{margin:0;font-size:17px;flex:1}
+.mbody{padding:18px}
+.mfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.x{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)}
+/* doc viewer */
+#viewer{position:fixed;inset:0;background:#525a6b;z-index:120;display:flex;flex-direction:column}
+#viewer.hidden{display:none}
+.vbar{background:#1f2937;color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vbar b{flex:1;min-width:160px}
+.vbar .btn{background:#374151;border-color:#4b5563;color:#fff}
+.vbar .btn.pri{background:var(--pri2);border-color:var(--pri2)}
+.vbar .btn.warn{background:#d97706;border-color:#d97706}
+.vwrap{flex:1;display:flex;min-height:0}
+.vtabs{width:240px;background:#2b3240;overflow:auto;padding:10px;flex-shrink:0}
+.vtabs button{display:flex;width:100%;text-align:left;background:none;border:none;color:#d1d5db;padding:9px 10px;border-radius:8px;cursor:pointer;gap:8px;font-size:14px}
+.vtabs button.on{background:#f59e0b;color:#111;font-weight:600}
+.vtabs button .n{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:12px;flex-shrink:0}
+.vpaper{flex:1;overflow:auto;padding:24px 12px}
+.vnote{background:#fff7e6;color:#7c3a03;font-size:13px;padding:6px 14px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;z-index:200;opacity:0;transition:.25s;pointer-events:none;font-size:14px}
+#toast.show{opacity:1}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){
+ #app{flex-direction:column}
+ #side{width:100%;height:auto;position:sticky;top:0;z-index:30}
+ #menuBtn{display:block}
+ #nav{display:none}#nav.open{display:block}
+ .side-foot{display:none}
+ #top{position:static;padding:10px 16px}
+ #view{padding:16px 16px 60px}
+ .g2,.g3{grid-template-columns:1fr}
+ .vtabs{width:100%;display:flex;overflow-x:auto;padding:6px}
+ .vtabs button{width:auto;white-space:nowrap}
+ .vwrap{flex-direction:column}
+ .hero .nums{margin-left:0}
+}
+@media(max-width:520px){.g4{grid-template-columns:1fr 1fr}.pick{grid-template-columns:1fr}.kpi .v{font-size:20px}}
+</style>
+<style id="docCss">
+.paper{background:#fff;color:#000;width:210mm;max-width:100%;min-height:297mm;padding:18mm 18mm 18mm 28mm;margin:0 auto 18px;font-family:"TH SarabunPSK","TH Sarabun New",Sarabun,sans-serif;font-size:13pt;line-height:1.55;box-shadow:0 3px 14px rgba(0,0,0,.25);outline:none}
+.paper p{margin:0 0 3pt}
+.paper .ind{text-indent:2.5cm}
+.paper table{border-collapse:collapse;width:100%}
+.paper table.grid td,.paper table.grid th{border:1px solid #000;padding:2pt 5pt;vertical-align:top}
+.paper table.grid th{background:#efefef;font-weight:bold;text-align:center}
+.paper table.lay td{border:none;padding:0 3pt;vertical-align:top}
+.paper .c{text-align:center}.paper .r{text-align:right}.paper .b{font-weight:bold}
+.paper .mt{font-size:21pt;font-weight:bold;text-align:center}
+.paper .tc{text-align:center;font-weight:bold;font-size:14.5pt}
+.paper .gar{height:1.5cm}.paper .gar.big{height:3cm}
+.paper .gph{display:inline-block;width:1.5cm;height:1.5cm;border:1px dashed #999;font-size:9pt;color:#999;text-align:center;line-height:1.5cm}
+.paper .gph.big{width:2.6cm;height:3cm;line-height:3cm}
+.paper .dl{border-bottom:1px dotted #000}
+.paper .sg{text-align:center;margin-top:14pt}
+.paper .box{border:1px solid #000;padding:6pt 8pt}
+.paper hr{border:none;border-top:1px solid #000;margin:4pt 0 8pt}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand">
+      <div class="logo">🏛️</div>
+      <div><b>ระบบงานพัสดุ</b><small id="brandOrg">เทศบาลตำบลศรีสาคร</small></div>
+      <button id="menuBtn" onclick="document.getElementById('nav').classList.toggle('open')">☰ เมนู</button>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">ทำงานในเครื่องนี้ ไม่ต้องใช้อินเทอร์เน็ต<br>ข้อมูลอยู่ในเบราว์เซอร์นี้ · <a href="#settings">สำรองข้อมูล</a><br><a href="../index.html">← กลับหน้าเว็บเทศบาล</a></div>
+  </aside>
+  <main>
+    <header id="top">
+      <h1 id="pageTitle">แดชบอร์ด</h1>
+      <label class="small muted">ปีงบประมาณ</label>
+      <select id="fySel" class="in" style="width:auto" onchange="S.viewFY=+this.value;save();render()"></select>
+      <a class="btn pri" href="#new" onclick="newWizard()">＋ สร้างรายการ</a>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="modal" class="hidden"></div>
+<div id="viewer" class="hidden"></div>
+<div id="toast"></div>
+<input type="file" id="fileIn" accept="image/*" hidden>
+<input type="file" id="jsonIn" accept=".json,application/json" hidden>
+
+<script>
+/* ===================== ข้อมูลพื้นฐาน ===================== */
+const KEY = 'ssk-supply-v1';
+const DEF = {
+  orgName:'เทศบาลตำบลศรีสาคร', orgType:'อปท./เทศบาล', division:'กองคลัง', address:'อำเภอศรีสาคร จังหวัดนราธิวาส 96210', phone:'โทร. 073-XXX-XXX',
+  docPrefix:'นธ ๕๒๔๐๑', headName:'', headPos:'นายกเทศมนตรีตำบลศรีสาคร', clerkName:'', clerkPos:'ปลัดเทศบาลตำบลศรีสาคร',
+  chiefName:'', chiefPos:'ผู้อำนวยการกองคลัง', officerName:'', officerPos:'เจ้าพนักงานพัสดุ', budget:0, thaiDigits:false, garuda:'',
+  th:{noEgp:5000, short:50000, specific:500000, noContract:100000, guarantee:100000, guarRate:5, whtMin:10000, whtRate:1, singleInspector:100000, assetMin:10000},
+  people:[], depts:['สำนักปลัดเทศบาล','กองคลัง','กองช่าง','กองการศึกษา','กองสาธารณสุขและสิ่งแวดล้อม'],
+  checks:{plan:false, sor1:false, yearInspect:false, committee:false, egpUser:false}
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const STATUS = {draft:['ร่าง/เตรียมเอกสาร','t-gray'], approved:['อนุมัติแล้ว','t-info'], ordered:['สั่งซื้อ/จ้างแล้ว','t-pur'], inspected:['ตรวจรับแล้ว','t-ok'], paid:['เบิกจ่ายแล้ว','t-ok']};
+const STATUS_ORDER = ['draft','approved','ordered','inspected','paid'];
+const ASSET_CATS = {'ครุภัณฑ์คอมพิวเตอร์':3,'ครุภัณฑ์สำนักงาน':5,'ครุภัณฑ์ยานพาหนะและขนส่ง':8,'ครุภัณฑ์ไฟฟ้าและวิทยุ':5,'ครุภัณฑ์โฆษณาและเผยแพร่':5,'ครุภัณฑ์งานบ้านงานครัว':5,'ครุภัณฑ์การเกษตร':5,'ครุภัณฑ์ก่อสร้าง':5,'ครุภัณฑ์การแพทย์':5,'ครุภัณฑ์กีฬา':5,'ครุภัณฑ์ดนตรี':5,'ครุภัณฑ์สำรวจ':5,'ครุภัณฑ์อื่น':5};
+const STOCK_CATS = ['วัสดุสำนักงาน','วัสดุคอมพิวเตอร์','วัสดุงานบ้านงานครัว','วัสดุไฟฟ้าและวิทยุ','วัสดุก่อสร้าง','วัสดุเชื้อเพลิงและหล่อลื่น','วัสดุยานพาหนะและขนส่ง','วัสดุการเกษตร','วัสดุอื่น'];
+
+let S = load();
+function load(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  d = d || {};
+  d.settings = Object.assign(clone(DEF), d.settings||{});
+  d.settings.th = Object.assign({}, DEF.th, d.settings.th||{});
+  d.settings.checks = Object.assign({}, DEF.checks, d.settings.checks||{});
+  ['procs','assets','stock','stockTx'].forEach(k=>d[k]=d[k]||[]);
+  d.viewFY = d.viewFY || fyOf(today());
+  return d;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('⚠️ บันทึกไม่สำเร็จ: พื้นที่เบราว์เซอร์เต็ม — ลองลดขนาดรูปตราครุฑหรือสำรองข้อมูลแล้วล้าง'); } }
+
+/* ===================== ตัวช่วย ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g,'')); return isNaN(n) ? 0 : n; };
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const money = n => (+n||0).toLocaleString('th-TH',{minimumFractionDigits:2, maximumFractionDigits:2});
+const int = n => (+n||0).toLocaleString('th-TH');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDays(iso,n){ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function daysBetween(a,b){ return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/864e5); }
+const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function thDate(iso){ if(!iso) return '..........................'; const [y,m,d]=iso.split('-').map(Number); return d+' '+TH_MONTHS[m-1]+' '+(y+543); }
+function thShort(iso){ if(!iso) return '-'; const [y,m,d]=iso.split('-').map(Number); return d+' '+TH_MON[m-1]+' '+String(y+543).slice(2); }
+function fyOf(iso){ const [y,m]=iso.split('-').map(Number); return (m>=10 ? y+1 : y) + 543; }
+function fyRange(fy){ const g=fy-543; return [(g-1)+'-10-01', g+'-09-30']; }
+function bahtText(n){
+  n = r2(Math.abs(+n||0));
+  const [b,s] = n.toFixed(2).split('.');
+  const D=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'], P=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+  const grp = str => { let r=''; const L=str.length; for(let i=0;i<L;i++){ const d=+str[i], p=L-i-1; if(!d) continue;
+      if(p===1&&d===1) r+='สิบ'; else if(p===1&&d===2) r+='ยี่สิบ'; else if(p===0&&d===1&&L>1&&+str.slice(0,-1)>0) r+='เอ็ด'; else r+=D[d]+P[p]; } return r; };
+  const conv = str => { str=str.replace(/^0+/,''); if(!str) return ''; const out=[]; while(str.length>6){ out.unshift(str.slice(-6)); str=str.slice(0,-6);} out.unshift(str); return out.map(grp).join('ล้าน'); };
+  const bt = conv(b), st = conv(s);
+  if(!bt && !st) return 'ศูนย์บาทถ้วน';
+  return (bt ? bt+'บาท' : '') + (st ? st+'สตางค์' : 'ถ้วน');
+}
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+function download(name, content, type){ const blob = content instanceof Blob ? content : new Blob([content],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); }
+function tag(text,cls){ return `<span class="tag ${cls}">${esc(text)}</span>`; }
+function procsFY(fy=S.viewFY){ return S.procs.filter(p=>p.fy===fy).sort((a,b)=>b.no-a.no); }
+function getP(id){ return S.procs.find(p=>p.id===id); }
+function log(p,msg){ (p.history=p.history||[]).push({t:new Date().toISOString(), msg}); }
+
+/* ===================== วิธีจัดซื้อจัดจ้างตามวงเงิน ===================== */
+function tiers(){
+  const th=S.settings.th;
+  return [
+    {key:'spsk', icon:'🎯', max:th.noEgp, name:'เฉพาะเจาะจง วงเงินเล็ก', range:`ไม่เกิน ${int(th.noEgp)} บาท`, egp:false,
+     ref:'พ.ร.บ.ฯ 2560 ม.56 วรรคหนึ่ง (2)(ข) · ระเบียบฯ 2560 ข้อ 79 · ไม่ต้องดำเนินการในระบบ e-GP (หนังสือกรมบัญชีกลาง ว 119 ลว. 9 มี.ค. 2561)', color:'#ef4444'},
+    {key:'w804', icon:'⚡', max:th.short, name:'เฉพาะเจาะจง กระบวนการย่อ', range:`${int(th.noEgp+1)} – ${int(th.short)} บาท`, egp:true,
+     ref:'พ.ร.บ.ฯ 2560 ม.56 วรรคหนึ่ง (2)(ข) · ระเบียบฯ ข้อ 79 · แนวทางกรมบัญชีกลาง (ว 804) — โปรดตรวจสอบเงื่อนไขในหนังสือสั่งการฉบับจริง', color:'#16a34a'},
+    {key:'specific', icon:'📄', max:th.specific, name:'วิธีเฉพาะเจาะจง', range:`${int(th.short+1)} – ${int(th.specific)} บาท`, egp:true,
+     ref:'พ.ร.บ.ฯ 2560 ม.56 วรรคหนึ่ง (2)(ข) · ระเบียบฯ ข้อ 22, 79 · ดำเนินการในระบบ e-GP', color:'#2563eb'},
+    {key:'ebid', icon:'🏆', max:Infinity, name:'ประกาศเชิญชวนทั่วไป (e-bidding / e-market)', range:`เกิน ${int(th.specific)} บาท`, egp:true,
+     ref:'พ.ร.บ.ฯ 2560 ม.55 (1) · ต้องมีร่าง TOR ราคากลาง และคณะกรรมการ · ดำเนินการในระบบ e-GP', color:'#9333ea'}
+  ];
+}
+function methodOf(total){ return tiers().find(t=>total<=t.max); }
+
+function calc(p){
+  const th=S.settings.th;
+  const total = r2((p.items||[]).reduce((a,i)=>a+num(i.qty)*num(i.price),0));
+  const vat = p.vendor ? p.vendor.vat!==false : true;
+  const pre = vat ? r2(total/1.07) : total;
+  const vatAmt = r2(total-pre);
+  const wht = (total>=th.whtMin && (p.vendor?.company!==false || p.type==='hire')) ? r2(pre*th.whtRate/100) : 0;
+  const stamp = p.type==='hire' ? Math.ceil(pre/1000) : 0;
+  const m = methodOf(total);
+  return {total, vat, pre, vatAmt, wht, net:r2(total-wht), stamp, m,
+    needContract: total>th.noContract, guar: total>th.guarantee ? r2(total*th.guarRate/100) : 0, single: total<=th.singleInspector};
+}
+
+/* ===================== แม่แบบ TOR / สเปก ===================== */
+const TPL = [
+ {k:'pc',e:'💻',name:'เครื่องคอมพิวเตอร์สำหรับงานสำนักงาน',type:'buy',unit:'เครื่อง',price:17000,cat:'ครุภัณฑ์คอมพิวเตอร์',specs:['มีหน่วยประมวลผลกลาง (CPU) ไม่น้อยกว่า 6 แกนหลัก (6 core)','มีหน่วยความจำหลัก (RAM) ชนิด DDR4 หรือดีกว่า ขนาดไม่น้อยกว่า 8 GB','มีหน่วยจัดเก็บข้อมูล ชนิด SSD ขนาดความจุไม่น้อยกว่า 250 GB','มีจอแสดงภาพขนาดไม่น้อยกว่า 19 นิ้ว','มีช่องเชื่อมต่อระบบเครือข่าย แบบ 10/100/1000 Base-T หรือดีกว่า','มีแป้นพิมพ์และเมาส์','คุณลักษณะไม่ต่ำกว่าเกณฑ์ราคากลางและคุณลักษณะพื้นฐานครุภัณฑ์คอมพิวเตอร์ของกระทรวงดิจิทัลเพื่อเศรษฐกิจและสังคม ฉบับล่าสุด','รับประกันความชำรุดบกพร่องไม่น้อยกว่า 3 ปี']},
+ {k:'nb',e:'💼',name:'เครื่องคอมพิวเตอร์โน้ตบุ๊ก',type:'buy',unit:'เครื่อง',price:22000,cat:'ครุภัณฑ์คอมพิวเตอร์',specs:['มีหน่วยประมวลผลกลาง (CPU) ไม่น้อยกว่า 8 แกนหลัก','มีหน่วยความจำหลัก (RAM) ไม่น้อยกว่า 8 GB','มีหน่วยจัดเก็บข้อมูล ชนิด SSD ไม่น้อยกว่า 500 GB','มีจอภาพขนาดไม่น้อยกว่า 14 นิ้ว ความละเอียดไม่น้อยกว่า 1,920 x 1,080 pixel','สามารถใช้งาน Wi-Fi และ Bluetooth ได้','คุณลักษณะไม่ต่ำกว่าเกณฑ์ราคากลางครุภัณฑ์คอมพิวเตอร์ของกระทรวงดิจิทัลฯ ฉบับล่าสุด','รับประกันไม่น้อยกว่า 3 ปี']},
+ {k:'prn',e:'🖨️',name:'เครื่องพิมพ์เลเซอร์/LED ขาวดำ',type:'buy',unit:'เครื่อง',price:3300,cat:'ครุภัณฑ์คอมพิวเตอร์',specs:['มีความละเอียดในการพิมพ์ไม่น้อยกว่า 600x600 dpi','มีความเร็วในการพิมพ์ร่างไม่น้อยกว่า 28 หน้าต่อนาที (ppm)','มีหน่วยความจำ (Memory) ไม่น้อยกว่า 32 MB','มีช่องเชื่อมต่อ USB 2.0 หรือดีกว่า','สามารถใช้ได้กับ A4, Letter, Legal และ Custom']},
+ {k:'mfp',e:'📠',name:'เครื่องพิมพ์ Multifunction แบบฉีดหมึกพร้อมติดตั้งถังหมึกพิมพ์ (Ink Tank)',type:'buy',unit:'เครื่อง',price:8000,cat:'ครุภัณฑ์คอมพิวเตอร์',specs:['เป็นอุปกรณ์ที่มีความสามารถเป็น Printer, Copier, Scanner และ Fax ภายในเครื่องเดียวกัน','เป็นเครื่องพิมพ์แบบฉีดหมึกพร้อมติดตั้งถังหมึกพิมพ์ (Ink Tank Printer) จากโรงงานผู้ผลิต','มีความละเอียดในการพิมพ์ไม่น้อยกว่า 1,200x1,200 dpi','สามารถสแกนเอกสาร ขนาด A4 (ขาวดำ-สี) ได้','สามารถใช้งานผ่านเครือข่ายไร้สาย (Wi-Fi) ได้']},
+ {k:'ac',e:'❄️',name:'เครื่องปรับอากาศ แบบแขวน ขนาด 18,000 บีทียู',type:'buy',unit:'เครื่อง',price:28000,cat:'ครุภัณฑ์สำนักงาน',specs:['ขนาดไม่ต่ำกว่า 18,000 บีทียู','ราคารวมค่าติดตั้ง','เครื่องปรับอากาศที่มีความสามารถในการทำความเย็นขนาดไม่เกิน 40,000 บีทียู ต้องได้รับการรับรองมาตรฐานผลิตภัณฑ์อุตสาหกรรม และฉลากประหยัดไฟฟ้าเบอร์ 5','ต้องเป็นเครื่องปรับอากาศที่ประกอบสำเร็จรูปทั้งชุด ทั้งหน่วยส่งความเย็นและหน่วยระบายความร้อนจากโรงงานเดียวกัน','มีระบบฟอกอากาศที่สามารถดักจับอนุภาคฝุ่นละออง','รับประกันคอมเพรสเซอร์ไม่น้อยกว่า 5 ปี']},
+ {k:'cctv',e:'📹',name:'ชุดกล้องโทรทัศน์วงจรปิด ชนิดเครือข่าย (IP Camera)',type:'buy',unit:'ชุด',price:45000,cat:'ครุภัณฑ์ไฟฟ้าและวิทยุ',specs:['กล้องมีความละเอียดไม่น้อยกว่า 2 ล้านพิกเซล','สามารถบันทึกภาพในที่มืดได้ (Infrared) ระยะไม่น้อยกว่า 30 เมตร','เครื่องบันทึกภาพ (NVR) รองรับไม่น้อยกว่า 8 กล้อง พร้อมฮาร์ดดิสก์ไม่น้อยกว่า 4 TB','สามารถดูภาพผ่านโทรศัพท์มือถือได้','ราคารวมค่าติดตั้ง เดินสาย และอุปกรณ์ประกอบ','รับประกันไม่น้อยกว่า 2 ปี']},
+ {k:'desk',e:'🪑',name:'โต๊ะทำงานเหล็ก พร้อมเก้าอี้',type:'buy',unit:'ชุด',price:6500,cat:'ครุภัณฑ์สำนักงาน',specs:['โต๊ะทำงานเหล็ก ขนาดไม่น้อยกว่า 4 ฟุต มีลิ้นชักด้านข้าง','หน้าโต๊ะปิดผิวด้วยวัสดุทนรอยขีดข่วน','เก้าอี้สำนักงานมีพนักพิง มีที่วางแขน ปรับระดับสูง-ต่ำได้','ผ่านการรับรองมาตรฐานผลิตภัณฑ์ (ถ้ามี)']},
+ {k:'paper',e:'📄',name:'กระดาษถ่ายเอกสาร A4 80 แกรม',type:'buy',unit:'รีม',price:120,cat:'วัสดุสำนักงาน',specs:['กระดาษขนาด A4 น้ำหนัก 80 แกรม','บรรจุ 500 แผ่นต่อรีม','สีขาว ผิวเรียบ ไม่ติดเครื่อง']},
+ {k:'fuel',e:'⛽',name:'น้ำมันเชื้อเพลิงและหล่อลื่น',type:'buy',unit:'ลิตร',price:32,cat:'วัสดุเชื้อเพลิงและหล่อลื่น',specs:['น้ำมันดีเซลตามมาตรฐานกรมธุรกิจพลังงาน','ใช้กับยานพาหนะและเครื่องจักรของเทศบาล','ราคาไม่สูงกว่าราคาขายปลีกหน้าสถานีบริการในพื้นที่']},
+ {k:'car',e:'🔧',name:'จ้างซ่อมแซมบำรุงรักษารถยนต์ส่วนกลาง',type:'hire',unit:'งาน',price:15000,cat:'',specs:['ตรวจเช็คสภาพและซ่อมแซมตามรายการที่ชำรุด','เปลี่ยนอะไหล่แท้หรือเทียบเท่ามาตรฐาน','ผู้รับจ้างต้องรับประกันผลงานไม่น้อยกว่า 3 เดือน','ส่งมอบรถในสภาพพร้อมใช้งาน']},
+ {k:'clean',e:'🧹',name:'จ้างเหมาบริการทำความสะอาดอาคารสำนักงาน',type:'hire',unit:'เดือน',price:9000,cat:'',specs:['ทำความสะอาดพื้นที่อาคารสำนักงานทุกวันทำการ','ผู้รับจ้างจัดหาวัสดุอุปกรณ์ทำความสะอาดเอง','ผู้ปฏิบัติงานแต่งกายสุภาพ ปฏิบัติตามระเบียบของเทศบาล','ส่งมอบงานเป็นรายเดือน']},
+ {k:'light',e:'💡',name:'จ้างเหมาซ่อมแซมไฟฟ้าสาธารณะ',type:'hire',unit:'งาน',price:25000,cat:'',specs:['ซ่อมแซมโคมไฟฟ้าส่องสว่างสาธารณะที่ชำรุดตามบัญชีแนบ','เปลี่ยนหลอด LED ขนาดไม่น้อยกว่า 18 วัตต์ พร้อมอุปกรณ์','ผู้รับจ้างต้องมีรถกระเช้าหรืออุปกรณ์ทำงานบนที่สูงที่ปลอดภัย','รับประกันผลงานไม่น้อยกว่า 6 เดือน']},
+ {k:'garbage',e:'🚛',name:'จ้างเหมาเก็บขนขยะมูลฝอย',type:'hire',unit:'เดือน',price:45000,cat:'',specs:['เก็บขนขยะมูลฝอยในเขตเทศบาลตามเส้นทางที่กำหนด','ผู้รับจ้างต้องจัดหารถเก็บขนขยะแบบอัดท้ายที่อยู่ในสภาพดี','นำขยะไปทิ้งยังสถานที่กำจัดขยะที่เทศบาลกำหนด','ปฏิบัติงานไม่น้อยกว่า 6 วันต่อสัปดาห์']},
+ {k:'event',e:'🎪',name:'จ้างเหมาเครื่องเสียง เต็นท์ และเวที สำหรับงานประเพณี',type:'hire',unit:'งาน',price:30000,cat:'',specs:['เต็นท์ขนาด 5x12 เมตร จำนวนตามที่กำหนด','ชุดเครื่องเสียงพร้อมผู้ควบคุม','เวทีขนาดไม่น้อยกว่า 6x8 เมตร พร้อมตกแต่ง','ติดตั้งก่อนเริ่มงานอย่างน้อย 1 วัน และรื้อถอนหลังเสร็จงาน']},
+ {k:'food',e:'🍱',name:'จ้างเหมาประกอบอาหารกลางวัน ศูนย์พัฒนาเด็กเล็ก',type:'hire',unit:'มื้อ',price:21,cat:'',specs:['อาหารถูกหลักโภชนาการสำหรับเด็กปฐมวัย','วัตถุดิบสด สะอาด ปลอดภัย','ผู้ประกอบอาหารผ่านการอบรมสุขาภิบาลอาหาร','ส่งอาหารตรงเวลาตามที่กำหนด']},
+ {k:'blank',e:'➕',name:'แบบว่าง (กำหนดเอง)',type:'buy',unit:'รายการ',price:0,cat:'',specs:['']}
+];
+
+/* ===================== เมนู & เส้นทาง ===================== */
+const NAV = [['dash','📊','แดชบอร์ดภาพรวม'],['new','✨','สร้างรายการ (Wizard)'],['reg','📋','ทะเบียนจัดซื้อจัดจ้าง'],['inspect','✅','ตรวจรับพัสดุ'],['contract','📑','สัญญา · หลักประกัน'],['asset','🖥️','ครุภัณฑ์ · ค่าเสื่อม'],['stock','📦','วัสดุคงคลัง'],['tor','📝','คลัง TOR / สเปก'],['audit','🛡️','พร้อมรับตรวจ สตง.'],['report','📈','รายงาน · สขร.1'],['settings','⚙️','ตั้งค่าหน่วยงาน']];
+const PAGES = {dash:pDash, new:pWizard, reg:pReg, inspect:pInspect, contract:pContract, asset:pAsset, stock:pStock, tor:pTor, audit:pAudit, report:pReport, settings:pSettings};
+window.addEventListener('hashchange', render);
+function render(){
+  const page = (location.hash||'#dash').slice(1).split('?')[0];
+  const fn = PAGES[page] || pDash;
+  $('#nav').innerHTML = NAV.map(([k,i,t])=>`<a href="#${k}" class="${k===page?'on':''}" ${k==='new'?'onclick="newWizard()"':''}><span class="ic">${i}</span>${t}</a>`).join('');
+  $('#nav').classList.remove('open');
+  $('#pageTitle').textContent = (NAV.find(n=>n[0]===page)||NAV[0])[2];
+  $('#brandOrg').textContent = S.settings.orgName;
+  const fys = new Set([fyOf(today()), S.viewFY, ...S.procs.map(p=>p.fy)]);
+  $('#fySel').innerHTML = [...fys].sort((a,b)=>b-a).map(f=>`<option value="${f}" ${f===S.viewFY?'selected':''}>${f}</option>`).join('');
+  $('#view').innerHTML = fn();
+  window.scrollTo(0,0);
+}
+
+/* ===================== Modal ===================== */
+function openModal(title, body, foot='', wide=false){
+  $('#modal').innerHTML = `<div class="mbox ${wide?'wide':''}"><div class="mhead"><h3>${title}</h3><button class="x" onclick="closeModal()">×</button></div><div class="mbody">${body}</div>${foot?`<div class="mfoot">${foot}</div>`:''}</div>`;
+  $('#modal').classList.remove('hidden');
+}
+function closeModal(){ $('#modal').classList.add('hidden'); $('#modal').innerHTML=''; }
+$('#modal').addEventListener('mousedown', e=>{ if(e.target.id==='modal') closeModal(); });
+const val = id => { const el=document.getElementById(id); return el ? (el.type==='checkbox' ? el.checked : el.value) : ''; };
+
+/* ===================== การแจ้งเตือน ===================== */
+function alerts(){
+  const out=[], t=today();
+  procsFY().forEach(p=>{
+    const c=calc(p), name=`#${p.no} ${p.title}`;
+    if(c.m.egp && !p.egpNo && p.status!=='draft') out.push(['warn',`${name} — ยังไม่บันทึกเลขโครงการ e-GP`,p.id]);
+    if(c.needContract && !(p.contract&&p.contract.no) && ['ordered','inspected','paid'].includes(p.status)) out.push(['bad',`${name} — วงเงินเกิน ${int(S.settings.th.noContract)} บาท ยังไม่บันทึกเลขที่สัญญา/ข้อตกลง`,p.id]);
+    if(c.guar && !(p.contract&&num(p.contract.guarAmt)>0) && ['ordered','inspected','paid'].includes(p.status)) out.push(['warn',`${name} — ยังไม่บันทึกหลักประกันสัญญา (${money(c.guar)} บาท)`,p.id]);
+    if(p.status==='ordered' && p.orderDate && daysBetween(addDays(p.orderDate,num(p.deliverDays)||0), t)>0) out.push(['bad',`${name} — เลยกำหนดส่งมอบ ${daysBetween(addDays(p.orderDate,num(p.deliverDays)||0),t)} วัน (พิจารณาค่าปรับ)`,p.id]);
+    if(p.contract && p.contract.guarReturn && !p.contract.returned && daysBetween(t,p.contract.guarReturn)<=30) out.push(['info',`${name} — ครบกำหนดคืนหลักประกัน ${thShort(p.contract.guarReturn)}`,p.id]);
+    if(p.status==='inspected') out.push(['info',`${name} — ตรวจรับแล้ว รอเบิกจ่าย`,p.id]);
+  });
+  S.stock.filter(s=>num(s.qty)<=num(s.min)).forEach(s=>out.push(['warn',`วัสดุใกล้หมด: ${s.name} คงเหลือ ${int(s.qty)} ${s.unit}`,null,'stock']));
+  return out;
+}
+
+/* ===================== หน้า: แดชบอร์ด ===================== */
+function pDash(){
+  const s=S.settings, ps=procsFY(), cs=ps.map(calc);
+  const spent=cs.reduce((a,c)=>a+c.total,0), budget=num(s.budget), pct=budget?Math.min(100,Math.round(spent/budget*100)):0;
+  const pending=ps.filter(p=>['approved','ordered'].includes(p.status)).length;
+  const assetVal=S.assets.reduce((a,x)=>a+num(x.cost),0);
+  const low=S.stock.filter(x=>num(x.qty)<=num(x.min)).length;
+  const al=alerts();
+  const tierRows=tiers().map(t=>{ const sel=ps.filter((p,i)=>cs[i].m.key===t.key); const sum=sel.reduce((a,p)=>a+calc(p).total,0);
+    return `<div style="margin-bottom:12px"><div class="row small"><span>${t.icon} <b>${t.name}</b> <span class="muted">(${t.range})</span></span><span class="sp"></span><b>${sel.length}</b> รายการ · ${money(sum)} บาท</div><div class="bar" style="--c:${t.color}"><i style="width:${spent?Math.round(sum/spent*100):0}%"></i></div></div>`; }).join('');
+  const audit=auditScore();
+  return `
+  <div class="hero">
+    <div><div class="sub">ปีงบประมาณ ${S.viewFY} · ${esc(s.division)}</div><h2>📋 ${esc(s.orgName)}</h2><div class="sub">${esc(s.address)}</div></div>
+    <div class="nums">
+      <div><b>${ps.length}</b><span>รายการจัดซื้อจัดจ้าง</span></div>
+      <div><b>${int(ps.filter(p=>calc(p).needContract).length)}</b><span>ต้องมีสัญญา/ข้อตกลง</span></div>
+      <div><b>${money(spent)}</b><span>บาท (รวม VAT)</span></div>
+    </div>
+    <div class="ring" style="--p:${pct}" title="ใช้งบประมาณ"><span>${budget?pct+'%':'–'}</span></div>
+  </div>
+  <div class="grid g4" style="margin-bottom:18px">
+    <div class="kpi" style="--c:#f59e0b"><div class="l">รอตรวจรับ</div><div class="v">${pending}</div><div class="s">รายการ</div></div>
+    <div class="kpi" style="--c:#16a34a"><div class="l">ครุภัณฑ์ในทะเบียน</div><div class="v">${int(S.assets.length)}</div><div class="s">มูลค่า ${money(assetVal)} บาท</div></div>
+    <div class="kpi" style="--c:#ef4444"><div class="l">วัสดุใกล้หมด</div><div class="v">${low}</div><div class="s">จาก ${S.stock.length} รายการ</div></div>
+    <div class="kpi" style="--c:#7c3aed"><div class="l">ความพร้อมรับตรวจ</div><div class="v">${audit}%</div><div class="s"><a href="#audit">ดูรายละเอียด</a></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>🔔 แจ้งเตือนงานค้าง <span class="tag t-bad">${al.length}</span></h2>
+      ${al.length? al.slice(0,10).map(a=>`<div class="alert ${a[0]}"><span>${a[0]==='bad'?'⛔':a[0]==='warn'?'⚠️':'ℹ️'}</span><span>${esc(a[1])}</span>${a[2]?`<button class="btn sm go" onclick="manage('${a[2]}')">จัดการ</button>`:`<a class="btn sm go" href="#${a[3]}">ดู</a>`}</div>`).join('') + (al.length>10?`<div class="muted small">และอีก ${al.length-10} รายการ</div>`:'') : '<div class="empty"><div class="e">🎉</div>ไม่มีงานค้าง</div>'}
+    </div>
+    <div class="card"><h2>📊 สรุปตามวิธีจัดซื้อจัดจ้าง</h2>${tierRows}
+      ${budget?`<h3>งบประมาณ</h3><div class="row small"><span>ใช้ไป ${money(spent)} / ${money(budget)} บาท</span><span class="sp"></span><b>${pct}%</b></div><div class="bar" style="--c:${pct>90?'#ef4444':'#2563eb'}"><i style="width:${pct}%"></i></div><div class="hint">คงเหลือ ${money(budget-spent)} บาท</div>`:`<div class="hint">ตั้งวงเงินงบประมาณได้ที่ <a href="#settings">ตั้งค่าหน่วยงาน</a> เพื่อติดตามการใช้งบ</div>`}
+    </div>
+  </div>
+  <div class="card"><h2>🕘 รายการล่าสุด <span class="sp"></span><a class="btn sm" href="#reg">ดูทั้งหมด</a></h2>${procTable(ps.slice(0,6))}</div>
+  ${!S.procs.length?`<div class="card" style="text-align:center"><div style="font-size:40px">🚀</div><h2 style="justify-content:center">เริ่มต้นใช้งาน</h2><p class="muted">1) ตั้งค่าชื่อผู้ลงนาม/เจ้าหน้าที่ 2) สร้างรายการด้วย Wizard 3 ขั้นตอน 3) พิมพ์หรือส่งออกเอกสารเป็น Word</p><div class="row" style="justify-content:center"><a class="btn" href="#settings">⚙️ ตั้งค่าหน่วยงาน</a><a class="btn pri" href="#new" onclick="newWizard()">✨ สร้างรายการแรก</a><button class="btn" onclick="loadSample()">🧪 ลองด้วยข้อมูลตัวอย่าง</button></div></div>`:''}`;
+}
+
+function procTable(ps, actions=true){
+  if(!ps.length) return '<div class="empty"><div class="e">📭</div>ยังไม่มีรายการ</div>';
+  return `<div class="tw"><table class="t"><thead><tr><th>เลขที่</th><th>วันที่</th><th>รายการ</th><th>ผู้ขาย/ผู้รับจ้าง</th><th class="r">วงเงิน (บาท)</th><th>วิธี</th><th>สถานะ</th>${actions?'<th></th>':''}</tr></thead><tbody>
+  ${ps.map(p=>{ const c=calc(p); return `<tr><td>${p.no}/${p.fy}</td><td>${thShort(p.date)}</td><td><b>${esc(p.title)}</b><div class="small muted">${p.type==='buy'?'🛒 ซื้อ':'🔧 จ้าง'} · ${esc(p.dept||'')}${p.egpNo?' · e-GP '+esc(p.egpNo):''}</div></td><td>${esc(p.vendor?.name||'-')}</td><td class="r">${money(c.total)}</td><td><span class="tag" style="background:${c.m.color}1a;color:${c.m.color}">${c.m.icon} ${c.m.key==='spsk'?'≤'+int(S.settings.th.noEgp):c.m.key==='w804'?'ย่อ ≤'+int(S.settings.th.short):c.m.key==='specific'?'เฉพาะเจาะจง':'e-bidding'}</span></td><td>${tag(STATUS[p.status][0],STATUS[p.status][1])}</td>
+  ${actions?`<td style="white-space:nowrap"><button class="btn sm" onclick="openProcDocs('${p.id}')" title="เอกสาร">📄 เอกสาร</button> <button class="btn sm" onclick="manage('${p.id}')" title="จัดการ">⚙️</button></td>`:''}</tr>`;}).join('')}</tbody></table></div>`;
+}
+
+/* ===================== หน้า: Wizard ===================== */
+let W = null;
+function blankProc(){
+  return {id:uid(), type:'buy', title:'', dept:S.settings.depts[0]||'', reason:'', items:[{name:'',qty:1,unit:'',price:''}], specs:[],
+    vendor:{name:'',taxId:'',addr:'',phone:'',vat:true,company:true}, quotes:[], deliverDays:7, budgetSrc:'งบประมาณรายจ่ายประจำปี', date:today(),
+    inspectors:[{name:'',pos:''}], status:'draft', contract:{}, docEdits:{}, history:[]};
+}
+function newWizard(prefill){ W={step:1, p:prefill||blankProc(), edit:false}; if(location.hash==='#new') render(); }
+function editProc(id){ W={step:1, p:clone(getP(id)), edit:true}; closeModal(); if(location.hash==='#new') render(); else location.hash='#new'; }
+function pWizard(){
+  if(!W) W={step:1,p:blankProc(),edit:false};
+  const st=W.step, labels=['รายการ','วงเงิน + ผู้ขาย','ตรวจระเบียบ → สร้างเอกสาร'];
+  return `<div class="steps">${labels.map((l,i)=>`<div class="${st===i+1?'on':st>i+1?'done':''}"><b>${st>i+1?'✓':i+1}</b>${l}</div>`).join('')}</div>
+  ${W.edit?`<div class="alert info">✏️ กำลังแก้ไขรายการเลขที่ ${W.p.no}/${W.p.fy} — เอกสารจะสร้างใหม่จากข้อมูลล่าสุด</div>`:''}
+  <div id="wz">${st===1?wz1():st===2?wz2():wz3()}</div>`;
+}
+function wz1(){
+  const p=W.p;
+  return `<div class="card"><h2>① ซื้อหรือจ้าง?</h2>
+    <div class="pick"><button class="${p.type==='buy'?'on':''}" onclick="W.p.type='buy';render()"><div class="e">🛒</div><b>จัดซื้อวัสดุ/ครุภัณฑ์</b><span>ซื้อของ อุปกรณ์ ครุภัณฑ์ ที่ส่งมอบเป็นสิ่งของ</span></button>
+    <button class="${p.type==='hire'?'on':''}" onclick="W.p.type='hire';render()"><div class="e">🔧</div><b>จัดจ้าง/ซ่อม/บริการ</b><span>ซ่อมแซม จ้างเหมา บริการ จ้างทำของ</span></button></div></div>
+  <div class="card"><h2>② รายละเอียดงาน</h2>
+    <div class="grid g2">
+      <div><label class="f">ชื่อรายการ/งาน <span class="req">*</span></label><input class="in" value="${esc(p.title)}" oninput="W.p.title=this.value" placeholder="เช่น วัสดุสำนักงาน, ซ่อมแซมรถยนต์ส่วนกลาง"></div>
+      <div><label class="f">หน่วยงาน/ผู้ขอใช้</label><input class="in" list="deptList" value="${esc(p.dept)}" oninput="W.p.dept=this.value"><datalist id="deptList">${S.settings.depts.map(d=>`<option value="${esc(d)}">`).join('')}</datalist></div>
+    </div>
+    <div style="margin-top:12px"><label class="f">เหตุผลความจำเป็น <span class="req">*</span></label><textarea class="in" oninput="W.p.reason=this.value" placeholder="เช่น เพื่อใช้ในการปฏิบัติงานของสำนักงาน / ทดแทนของเดิมที่ชำรุด / เพื่อให้บริการประชาชน">${esc(p.reason)}</textarea></div>
+  </div>
+  <div class="card"><h2>③ รายการพัสดุ <span class="hint">(ราคาต่อหน่วยรวม VAT แล้ว)</span><span class="sp"></span><button class="btn sm" onclick="pickTplToWizard()">📝 เลือกจากคลัง TOR</button></h2>
+    <div class="tw"><table class="t"><thead><tr><th style="width:36px">#</th><th>รายการ</th><th style="width:90px">จำนวน</th><th style="width:100px">หน่วย</th><th style="width:140px">ราคา/หน่วย</th><th class="r" style="width:130px">รวม</th><th style="width:40px"></th></tr></thead><tbody>
+    ${p.items.map((it,i)=>`<tr><td>${i+1}</td><td><input class="in" value="${esc(it.name)}" oninput="W.p.items[${i}].name=this.value" placeholder="ชื่อพัสดุ/งาน"></td>
+      <td><input class="in" type="number" min="0" value="${esc(it.qty)}" oninput="W.p.items[${i}].qty=this.value;wzSum()"></td>
+      <td><input class="in" value="${esc(it.unit)}" oninput="W.p.items[${i}].unit=this.value" placeholder="ชิ้น"></td>
+      <td><input class="in" type="number" min="0" step="0.01" value="${esc(it.price)}" oninput="W.p.items[${i}].price=this.value;wzSum()"></td>
+      <td class="r" id="ls${i}">${money(num(it.qty)*num(it.price))}</td>
+      <td>${p.items.length>1?`<button class="btn sm bad" onclick="W.p.items.splice(${i},1);render()">✕</button>`:''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" onclick="W.p.items.push({name:'',qty:1,unit:'',price:''});render()">＋ เพิ่มรายการ</button><span class="sp"></span><span>รวมทั้งสิ้น <b id="wzTotal" style="font-size:18px">${money(calc(p).total)}</b> บาท</span></div>
+    ${p.specs&&p.specs.filter(Boolean).length?`<div class="alert info" style="margin-top:10px">📝 แนบรายละเอียดคุณลักษณะ/TOR ${p.specs.filter(Boolean).length} ข้อ (จะสร้างเป็นเอกสารแนบ) <button class="btn sm go" onclick="W.p.specs=[];render()">นำออก</button></div>`:''}
+  </div>
+  <div class="row"><button class="btn" onclick="newWizard();render()">↺ เริ่มใหม่</button><span class="sp"></span><button class="btn warn" onclick="wzNext(2)">ถัดไป: วงเงิน + ผู้ขาย ▸</button></div>`;
+}
+function wzSum(){ W.p.items.forEach((it,i)=>{ const el=$('#ls'+i); if(el) el.textContent=money(num(it.qty)*num(it.price)); }); const t=$('#wzTotal'); if(t) t.textContent=money(calc(W.p).total); }
+function wzNext(n){
+  const p=W.p;
+  if(n===2){
+    if(!p.title.trim()) return toast('กรุณากรอกชื่อรายการ/งาน');
+    if(!p.reason.trim()) return toast('กรุณากรอกเหตุผลความจำเป็น');
+    p.items=p.items.filter(i=>i.name.trim()||num(i.price));
+    if(!p.items.length){ p.items=[{name:'',qty:1,unit:'',price:''}]; render(); return toast('กรุณาเพิ่มรายการพัสดุอย่างน้อย 1 รายการ'); }
+    if(p.items.some(i=>!i.name.trim()||num(i.qty)<=0||num(i.price)<=0)) return toast('กรุณากรอกชื่อ จำนวน และราคาให้ครบทุกรายการ');
+    const c=calc(p); if(c.single) p.inspectors=p.inspectors.slice(0,1); else while(p.inspectors.length<3) p.inspectors.push({name:'',pos:''});
+  }
+  if(n===3){
+    if(!p.vendor.name.trim()) return toast('กรุณากรอกชื่อผู้ขาย/ผู้รับจ้าง');
+    if(!p.inspectors.every(x=>x.name.trim())) return toast('กรุณากรอกชื่อผู้ตรวจรับให้ครบ');
+  }
+  W.step=n; render();
+}
+function wz2(){
+  const p=W.p, c=calc(p), v=p.vendor, obj=p.type==='buy'?'ผู้ขาย':'ผู้รับจ้าง';
+  const ppl=`<datalist id="pplList">${S.settings.people.map(x=>`<option value="${esc(x.name)}">${esc(x.pos)}</option>`).join('')}</datalist>`;
+  return `<div class="grid g2" style="align-items:start">
+  <div>
+   <div class="card"><h2>💰 วงเงินเท่าไร? <span class="sp"></span><b style="color:var(--pri2)">${money(c.total)} บาท</b></h2>
+     <div class="hint" style="margin-bottom:10px">ระบบเลือกวิธีจัดซื้อจัดจ้างให้อัตโนมัติตามวงเงิน (รวม VAT)</div>
+     ${tiers().map(t=>`<div class="tier ${t.key===c.m.key?'on':''}"><span class="ic">${t.icon}</span><div><b>${t.name}</b><span class="small muted">${t.range} · ${t.egp?'ดำเนินการในระบบ e-GP':'ไม่ต้องลง e-GP'}</span></div>${t.key===c.m.key?'<span class="sp"></span><span style="font-size:20px">✅</span>':''}</div>`).join('')}
+     <div class="hint">📌 ${esc(c.m.ref)}</div>
+   </div>
+   <div class="card"><h2>🏪 ${obj}</h2>
+     <div class="grid g2">
+      <div><label class="f">ชื่อ${obj} <span class="req">*</span></label><input class="in" value="${esc(v.name)}" oninput="W.p.vendor.name=this.value" placeholder="เช่น ร้าน/บริษัท ..."></div>
+      <div><label class="f">เลขประจำตัวผู้เสียภาษี</label><input class="in" inputmode="numeric" maxlength="13" value="${esc(v.taxId)}" oninput="W.p.vendor.taxId=this.value"></div>
+     </div>
+     <div style="margin-top:10px"><label class="f">ที่อยู่</label><input class="in" value="${esc(v.addr)}" oninput="W.p.vendor.addr=this.value"></div>
+     <div class="row" style="margin-top:10px">
+      <label class="row small"><input type="checkbox" ${v.vat?'checked':''} onchange="W.p.vendor.vat=this.checked;render()"> จดทะเบียนภาษีมูลค่าเพิ่ม (VAT)</label>
+      <label class="row small"><input type="checkbox" ${v.company?'checked':''} onchange="W.p.vendor.company=this.checked;render()"> เป็นนิติบุคคล</label>
+     </div>
+     <h3>ราคาเปรียบเทียบจากรายอื่น (ถ้ามี)</h3>
+     ${(p.quotes||[]).map((q,i)=>`<div class="row" style="margin-bottom:6px"><input class="in" style="flex:2" value="${esc(q.name)}" placeholder="ชื่อร้าน" oninput="W.p.quotes[${i}].name=this.value"><input class="in" style="flex:1" type="number" value="${esc(q.price)}" placeholder="ราคา" oninput="W.p.quotes[${i}].price=this.value"><button class="btn sm bad" onclick="W.p.quotes.splice(${i},1);render()">✕</button></div>`).join('')}
+     <button class="btn sm" onclick="(W.p.quotes=W.p.quotes||[]).push({name:'',price:''});render()">＋ เพิ่มใบเสนอราคาเปรียบเทียบ</button>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h2>🧮 ระบบคำนวณให้อัตโนมัติ</h2>
+     <div class="calc">
+      <div class="ln"><span>ราคาก่อน VAT</span><b>${money(c.pre)} บาท</b></div>
+      <div class="ln"><span>VAT 7%</span><b>${money(c.vatAmt)} บาท</b></div>
+      <div class="ln"><span>ราคารวม VAT</span><b>${money(c.total)} บาท</b></div>
+      <div class="ln"><span>ภาษีหัก ณ ที่จ่าย ${S.settings.th.whtRate}%</span><b>${c.wht?money(c.wht)+' บาท':'ไม่ต้องหัก'}</b></div>
+      <div class="ln"><span>อากรแสตมป์ (${obj}เป็นผู้ติด)</span><b>${c.stamp?int(c.stamp)+' บาท':'ไม่ต้องติด (ซื้อสินค้า)'}</b></div>
+      <div class="ln"><span>หลักประกันสัญญา ${S.settings.th.guarRate}%</span><b>${c.guar?money(c.guar)+' บาท':'ไม่ต้องวาง'}</b></div>
+      <div class="ln big"><span>ยอดจ่ายสุทธิ</span><span>${money(c.net)} บาท</span></div>
+      <div class="small muted" style="margin-top:6px">(${bahtText(c.total)})</div>
+     </div>
+     <div class="hint">ภาษีหัก ณ ที่จ่าย คำนวณจากราคาก่อน VAT เมื่อวงเงินตั้งแต่ ${int(S.settings.th.whtMin)} บาท — ปรับเกณฑ์ได้ในหน้าตั้งค่า</div>
+   </div>
+   <div class="card"><h2>📅 กำหนดการ / งบประมาณ</h2>
+     <div class="grid g2">
+      <div><label class="f">วันที่รายงานขอ${p.type==='buy'?'ซื้อ':'จ้าง'}</label><input class="in" type="date" value="${p.date}" onchange="W.p.date=this.value"></div>
+      <div><label class="f">ส่งมอบภายใน (วัน)</label><input class="in" type="number" min="1" value="${esc(p.deliverDays)}" oninput="W.p.deliverDays=this.value"></div>
+     </div>
+     <div style="margin-top:10px"><label class="f">แหล่งเงิน/แผนงาน</label><input class="in" value="${esc(p.budgetSrc)}" oninput="W.p.budgetSrc=this.value" placeholder="เช่น งบประมาณรายจ่ายประจำปี แผนงานบริหารงานทั่วไป"></div>
+   </div>
+   <div class="card"><h2>👥 ${c.single?'ผู้ตรวจรับพัสดุ (1 คน)':'คณะกรรมการตรวจรับพัสดุ (3 คน)'}</h2>
+     <div class="hint" style="margin-bottom:8px">${c.single?`วงเงินไม่เกิน ${int(S.settings.th.singleInspector)} บาท แต่งตั้งผู้ตรวจรับ 1 คนได้ (ระเบียบฯ ข้อ 96 วรรคสอง)`:'แต่งตั้งเป็นคณะกรรมการ (ระเบียบฯ ข้อ 25)'} — ไม่ควรเป็นเจ้าหน้าที่ผู้ดำเนินการจัดซื้อ</div>
+     ${p.inspectors.map((x,i)=>`<div class="row" style="margin-bottom:6px"><span class="small" style="width:66px">${c.single?'ผู้ตรวจรับ':i===0?'ประธาน':'กรรมการ'}</span><input class="in" style="flex:1.3" list="pplList" value="${esc(x.name)}" placeholder="ชื่อ-สกุล" oninput="W.p.inspectors[${i}].name=this.value;fillPos(${i},this.value)"><input class="in" style="flex:1" id="ipos${i}" value="${esc(x.pos)}" placeholder="ตำแหน่ง" oninput="W.p.inspectors[${i}].pos=this.value"></div>`).join('')}
+     ${ppl}
+   </div>
+  </div></div>
+  <div class="row"><button class="btn" onclick="W.step=1;render()">◂ ย้อนกลับ</button><span class="sp"></span><button class="btn warn" onclick="wzNext(3)">ถัดไป: ตรวจระเบียบ ▸</button></div>`;
+}
+function fillPos(i,name){ const f=S.settings.people.find(x=>x.name===name); if(f){ W.p.inspectors[i].pos=f.pos; const el=$('#ipos'+i); if(el) el.value=f.pos; } }
+
+function checksFor(p){
+  const c=calc(p), s=S.settings, th=s.th, out=[];
+  const add=(st,t,d='')=>out.push([st,t,d]);
+  add(p.title.trim()?'ok':'bad','มีชื่อรายการ — "'+p.title+'"');
+  add(p.reason.trim()?'ok':'bad','ระบุเหตุผลความจำเป็น','ระเบียบฯ ข้อ 22 (1)');
+  add(c.total>0?'ok':'bad',`วงเงิน > 0 — ${money(c.total)} บาท`);
+  add('ok',`วิธีที่ใช้: ${c.m.name} (${c.m.range})`, c.m.ref);
+  add(p.vendor.name.trim()?'ok':'bad',`มีผู้ขาย/ผู้รับจ้าง — "${p.vendor.name}"`);
+  if(p.vendor.company) add(/^\d{13}$/.test(p.vendor.taxId||'')?'ok':'warn','เลขประจำตัวผู้เสียภาษี 13 หลัก', /^\d{13}$/.test(p.vendor.taxId||'')?'':'ยังไม่ระบุหรือไม่ครบ 13 หลัก (จำเป็นสำหรับใบหักภาษี ณ ที่จ่าย)');
+  // แบ่งซื้อแบ่งจ้าง
+  const near=S.procs.filter(x=>x.id!==p.id && x.type===p.type && Math.abs(daysBetween(x.date,p.date))<=30 && (x.vendor?.name?.trim()===p.vendor.name.trim() || x.title.trim().slice(0,8)===p.title.trim().slice(0,8)));
+  const sum=near.reduce((a,x)=>a+calc(x).total,0)+c.total;
+  if(near.length && methodOf(sum).key!==c.m.key) add('warn','กันการแบ่งซื้อแบ่งจ้าง',`ภายใน 30 วันมีรายการลักษณะเดียวกัน/ผู้ขายเดียวกัน ${near.length} รายการ รวมแล้ว ${money(sum)} บาท ซึ่งเข้าวงเงินของวิธี "${methodOf(sum).name}" — ตรวจสอบว่าไม่เป็นการแบ่งวงเงินเพื่อหลีกเลี่ยงวิธีการ`);
+  else add('ok','ไม่พบลักษณะการแบ่งซื้อแบ่งจ้าง','ตรวจย้อนหลัง/ล่วงหน้า 30 วัน');
+  if(num(s.budget)){ const used=procsFY(p.fy||fyOf(p.date)).filter(x=>x.id!==p.id).reduce((a,x)=>a+calc(x).total,0); add(used+c.total<=num(s.budget)?'ok':'bad','งบประมาณคงเหลือเพียงพอ',`คงเหลือก่อนรายการนี้ ${money(num(s.budget)-used)} บาท`); }
+  const needN=c.single?1:3, haveN=p.inspectors.filter(x=>x.name.trim()).length;
+  add(haveN>=needN?'ok':'bad',`ผู้ตรวจรับ ${haveN} คน (ต้องการ ${needN} คน)`, c.single?'ระเบียบฯ ข้อ 96 วรรคสอง':'ระเบียบฯ ข้อ 25');
+  if(s.officerName && p.inspectors.some(x=>x.name.trim()===s.officerName.trim())) add('warn','ผู้ตรวจรับซ้ำกับเจ้าหน้าที่พัสดุ','ควรแยกผู้ดำเนินการจัดซื้อกับผู้ตรวจรับ');
+  add(c.m.egp?'info':'ok', c.m.egp?'ต้องดำเนินการในระบบ e-GP':'ไม่ต้องดำเนินการในระบบ e-GP', c.m.egp?'บันทึกเลขโครงการ e-GP ในหน้า "จัดการ" หลังได้เลข':'');
+  if(c.needContract) add('info',`วงเงินเกิน ${int(th.noContract)} บาท ต้องทำสัญญา/ข้อตกลงเป็นหนังสือ`,'พ.ร.บ.ฯ ม.96 · ระเบียบฯ ข้อ 161');
+  if(c.guar) add('info',`ต้องเรียกหลักประกันสัญญา ${th.guarRate}% = ${money(c.guar)} บาท`,'ระเบียบฯ ข้อ 168');
+  if(c.m.key==='ebid') add('warn','วงเงินเกินเกณฑ์วิธีเฉพาะเจาะจง','ต้องจัดทำร่าง TOR ราคากลาง แผนการจัดซื้อจัดจ้าง และดำเนินการในระบบ e-GP — ระบบจะสร้างเอกสารเริ่มต้นให้');
+  if(p.type==='buy' && p.items.some(i=>num(i.price)>=th.assetMin)) add('info','มีรายการราคาต่อหน่วยตั้งแต่ '+int(th.assetMin)+' บาท','เมื่อตรวจรับแล้ว ระบบจะเสนอให้ลงทะเบียนครุภัณฑ์และคำนวณค่าเสื่อมราคา');
+  return out;
+}
+function docKeys(p){
+  const c=calc(p), k=c.m.key, list=[];
+  if(k==='spsk'||k==='w804') list.push('reportShort'); else list.push('report');
+  if(k==='specific') list.push('result','announce');
+  if(k==='ebid') list.push('committee');
+  if(p.specs && p.specs.filter(Boolean).length) list.push('spec');
+  if(k!=='ebid'){ list.push('order'); }
+  if((p.quotes||[]).filter(q=>q.name).length) list.push('compare');
+  list.push('inspect');
+  if(k!=='ebid') list.push('pay');
+  if(!p.vendor?.company && k!=='ebid') list.push('receipt');
+  return list;
+}
+const DOC_NAMES = {report:'รายงานขอซื้อ/ขอจ้าง',reportShort:'รายงานขอซื้อ/จ้าง และขออนุมัติ',result:'รายงานผลการพิจารณาและขออนุมัติสั่ง',announce:'ประกาศผู้ได้รับการคัดเลือก',committee:'คำสั่งแต่งตั้งคณะกรรมการ TOR/ราคากลาง',spec:'รายละเอียดคุณลักษณะเฉพาะ/TOR',order:'ใบสั่งซื้อ/ใบสั่งจ้าง',compare:'ตารางเปรียบเทียบราคา',inspect:'ใบตรวจรับพัสดุ',pay:'บันทึกขออนุมัติเบิกจ่าย',receipt:'ใบสำคัญรับเงิน'};
+function wz3(){
+  const p=W.p, ch=checksFor(p), bad=ch.filter(x=>x[0]==='bad').length, keys=docKeys(p), c=calc(p);
+  const ico={ok:'✅',warn:'⚠️',bad:'❌',info:'ℹ️'};
+  return `<div class="grid g2" style="align-items:start">
+   <div class="card"><h2>🛡️ ตรวจระเบียบอัตโนมัติ ${bad?tag(bad+' จุดต้องแก้','t-bad'):tag('ผ่าน','t-ok')}</h2>
+     <div class="alert ${c.m.key==='ebid'?'warn':'ok'}"><span style="font-size:20px">${c.m.icon}</span><div><b>${c.m.name}</b><div class="small">${c.m.range} · ${esc(c.m.ref)}</div></div></div>
+     <ul class="chk">${ch.map(x=>`<li><span class="ico">${ico[x[0]]}</span><div>${esc(x[1])}${x[2]?`<small>${esc(x[2])}</small>`:''}</div></li>`).join('')}</ul>
+   </div>
+   <div class="card"><h2>📂 เอกสารที่จะสร้าง (${keys.length} ฉบับ)</h2>
+     <ul class="chk">${keys.map((k,i)=>`<li><span class="ico"><span class="tag t-warn">${i+1}</span></span><div><b>${DOC_NAMES[k]}</b></div></li>`).join('')}</ul>
+     <div class="hint" style="margin-top:8px">แก้ไขข้อความในเอกสารได้ก่อนพิมพ์ · ส่งออกเป็นไฟล์ Word (.doc) · อัปโหลดตราครุฑได้</div>
+     <div class="calc" style="margin-top:12px"><div class="ln"><span>${esc(p.title)}</span><b>${money(c.total)} บาท</b></div><div class="ln"><span>${p.type==='buy'?'ผู้ขาย':'ผู้รับจ้าง'}</span><b>${esc(p.vendor.name)}</b></div></div>
+   </div></div>
+   <div class="row"><button class="btn" onclick="W.step=2;render()">◂ ย้อนกลับ</button><span class="sp"></span><button class="btn ok" ${bad?'disabled title="แก้ไขจุดที่ไม่ผ่านก่อน"':''} onclick="wzCreate()">✨ ${W.edit?'บันทึกและสร้างเอกสารใหม่':'สร้างเอกสาร '+keys.length+' ฉบับ'} ▸</button></div>`;
+}
+function wzCreate(){
+  const p=W.p;
+  if(W.edit){ const i=S.procs.findIndex(x=>x.id===p.id); p.docEdits={}; log(p,'แก้ไขข้อมูลผ่าน Wizard'); S.procs[i]=p; }
+  else{ p.fy=fyOf(p.date); p.no=Math.max(0,...S.procs.filter(x=>x.fy===p.fy).map(x=>x.no))+1; log(p,'สร้างรายการ'); S.procs.push(p); }
+  save(); const id=p.id; W=null; location.hash='#reg'; toast('✅ บันทึกรายการแล้ว'); setTimeout(()=>openProcDocs(id),50);
+}
+
+/* ===================== หน้า: ทะเบียน ===================== */
+let RF={q:'',st:'',m:''};
+function pReg(){
+  const ps=procsFY().filter(p=>(!RF.q||(p.title+p.vendor?.name+p.egpNo).toLowerCase().includes(RF.q.toLowerCase()))&&(!RF.st||p.status===RF.st)&&(!RF.m||calc(p).m.key===RF.m));
+  const tot=ps.reduce((a,p)=>a+calc(p).total,0);
+  return `<div class="card"><div class="row">
+    <input class="in" style="max-width:280px" placeholder="🔍 ค้นหา รายการ/ผู้ขาย/เลข e-GP" value="${esc(RF.q)}" oninput="RF.q=this.value;clearTimeout(window._rt);window._rt=setTimeout(()=>{render();const i=document.querySelector('#view input');i.focus();i.setSelectionRange(99,99)},350)">
+    <select class="in" style="width:auto" onchange="RF.st=this.value;render()"><option value="">ทุกสถานะ</option>${STATUS_ORDER.map(k=>`<option value="${k}" ${RF.st===k?'selected':''}>${STATUS[k][0]}</option>`).join('')}</select>
+    <select class="in" style="width:auto" onchange="RF.m=this.value;render()"><option value="">ทุกวิธี</option>${tiers().map(t=>`<option value="${t.key}" ${RF.m===t.key?'selected':''}>${t.name}</option>`).join('')}</select>
+    <span class="sp"></span><span class="small muted">${ps.length} รายการ · ${money(tot)} บาท</span>
+    <button class="btn sm" onclick="exportCSV()">⬇️ Excel (CSV)</button></div></div>
+  ${procTable(ps)}`;
+}
+function manage(id){
+  const p=getP(id), c=calc(p), k=p.contract||{};
+  const f=(lbl,id,v,type='text',ph='')=>`<div><label class="f">${lbl}</label><input class="in" id="${id}" type="${type}" value="${esc(v||'')}" placeholder="${ph}"></div>`;
+  openModal(`⚙️ จัดการ #${p.no}/${p.fy} · ${esc(p.title)}`, `
+   <div class="calc" style="margin-bottom:14px"><div class="ln"><span>${esc(p.vendor?.name)}</span><b>${money(c.total)} บาท</b></div><div class="small muted">${c.m.icon} ${c.m.name}</div></div>
+   <div class="grid g2">
+    <div><label class="f">สถานะ</label><select class="in" id="m_st">${STATUS_ORDER.map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${STATUS[s][0]}</option>`).join('')}</select></div>
+    ${f('เลขโครงการ e-GP'+(c.m.egp?' *':''),'m_egp',p.egpNo,'text',c.m.egp?'เช่น 68129xxxxxxx':'ไม่ต้องลง e-GP')}
+    ${f('วันที่สั่งซื้อ/สั่งจ้าง','m_od',p.orderDate,'date')}
+    ${f('วันที่ตรวจรับ','m_id',p.inspectDate,'date')}
+    ${f('วันที่เบิกจ่าย','m_pd',p.payDate,'date')}
+    ${f('เลขที่ฎีกา/ใบสำคัญ','m_vc',p.voucher)}
+   </div>
+   <h3>📑 สัญญา/ข้อตกลง ${c.needContract?tag('จำเป็น','t-bad'):tag('ไม่บังคับ','t-gray')}</h3>
+   <div class="grid g3">
+    ${f('เลขที่สัญญา/ใบสั่ง','m_cno',k.no||'', 'text', p.no+'/'+p.fy)}
+    ${f('วันที่ทำสัญญา','m_cd',k.date,'date')}
+    ${f('วันสิ้นสุดสัญญา/ส่งมอบ','m_ce',k.end,'date')}
+   </div>
+   <h3>🔒 หลักประกันสัญญา ${c.guar?tag(money(c.guar)+' บาท','t-warn'):tag('ไม่ต้องวาง','t-gray')}</h3>
+   <div class="grid g3">
+    <div><label class="f">ประเภท</label><select class="in" id="m_gt">${['','เงินสด','เช็คที่ธนาคารสั่งจ่าย','หนังสือค้ำประกันของธนาคาร','พันธบัตรรัฐบาลไทย','หนังสือค้ำประกันอิเล็กทรอนิกส์ (e-LG)'].map(x=>`<option ${k.guarType===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    ${f('จำนวนเงิน','m_ga',k.guarAmt||(c.guar||''),'number')}
+    ${f('เลขที่หลักประกัน','m_gn',k.guarNo)}
+    ${f('กำหนดคืนหลักประกัน','m_gr',k.guarReturn,'date')}
+    <div><label class="f">คืนแล้ว</label><label class="row small"><input type="checkbox" id="m_ret" ${k.returned?'checked':''}> คืนหลักประกันแล้ว</label></div>
+   </div>
+   <h3>🕘 ประวัติการแก้ไข</h3>
+   <div class="small muted" style="max-height:120px;overflow:auto">${(p.history||[]).slice().reverse().map(h=>`<div>${new Date(h.t).toLocaleString('th-TH')} — ${esc(h.msg)}</div>`).join('')||'-'}</div>`,
+   `<button class="btn bad" onclick="delProc('${id}')">🗑 ลบ</button><button class="btn" onclick="editProc('${id}')">✏️ แก้ไขข้อมูล (Wizard)</button><span class="sp"></span><button class="btn" onclick="openProcDocs('${id}')">📄 เอกสาร</button><button class="btn pri" onclick="saveManage('${id}')">💾 บันทึก</button>`);
+}
+function saveManage(id){
+  const p=getP(id), before=p.status;
+  p.status=val('m_st'); p.egpNo=val('m_egp').trim(); p.orderDate=val('m_od'); p.inspectDate=val('m_id'); p.payDate=val('m_pd'); p.voucher=val('m_vc');
+  p.contract={no:val('m_cno').trim(), date:val('m_cd'), end:val('m_ce'), guarType:val('m_gt'), guarAmt:val('m_ga'), guarNo:val('m_gn'), guarReturn:val('m_gr'), returned:val('m_ret')};
+  if(['ordered','inspected','paid'].includes(p.status) && !p.orderDate) p.orderDate=p.date;
+  if(['inspected','paid'].includes(p.status) && !p.inspectDate) p.inspectDate=today();
+  log(p, before!==p.status?`เปลี่ยนสถานะ ${STATUS[before][0]} → ${STATUS[p.status][0]}`:'แก้ไขข้อมูลการดำเนินการ');
+  save(); closeModal(); render(); toast('บันทึกแล้ว');
+  if(before!=='inspected' && before!=='paid' && p.status==='inspected') postInspect(id);
+}
+function delProc(id){ const p=getP(id); if(!confirm(`ลบรายการ #${p.no} "${p.title}" ใช่หรือไม่?\n(ไม่สามารถกู้คืนได้ ยกเว้นมีไฟล์สำรอง)`)) return; S.procs=S.procs.filter(x=>x.id!==id); save(); closeModal(); render(); toast('ลบแล้ว'); }
+function exportCSV(){
+  const rows=[['เลขที่','วันที่','ประเภท','รายการ','หน่วยงาน','ผู้ขาย/ผู้รับจ้าง','เลขผู้เสียภาษี','ราคาก่อน VAT','VAT','รวม','หัก ณ ที่จ่าย','จ่ายสุทธิ','วิธี','เลข e-GP','เลขสัญญา','สถานะ','วันที่สั่ง','วันที่ตรวจรับ']];
+  procsFY().slice().reverse().forEach(p=>{ const c=calc(p); rows.push([p.no+'/'+p.fy,thDate(p.date),p.type==='buy'?'ซื้อ':'จ้าง',p.title,p.dept,p.vendor?.name,p.vendor?.taxId,c.pre,c.vatAmt,c.total,c.wht,c.net,c.m.name,p.egpNo||'',p.contract?.no||'',STATUS[p.status][0],thDate(p.orderDate),thDate(p.inspectDate)]); });
+  download(`ทะเบียนจัดซื้อจัดจ้าง_${S.viewFY}.csv`,'\ufeff'+rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\r\n'),'text/csv');
+}
+
+/* ===================== หน้า: ตรวจรับ ===================== */
+function pInspect(){
+  const pend=procsFY().filter(p=>['draft','approved','ordered'].includes(p.status));
+  const done=procsFY().filter(p=>['inspected','paid'].includes(p.status));
+  const sum=done.reduce((a,p)=>a+calc(p).total,0);
+  return `<div class="grid g3" style="margin-bottom:18px">
+   <div class="kpi" style="--c:#f59e0b"><div class="l">รอตรวจรับ</div><div class="v">${pend.length}</div></div>
+   <div class="kpi" style="--c:#16a34a"><div class="l">ตรวจรับแล้ว</div><div class="v">${done.length}</div></div>
+   <div class="kpi" style="--c:#2563eb"><div class="l">มูลค่าที่ตรวจรับ</div><div class="v">${money(sum)}</div><div class="s">บาท</div></div></div>
+  <div class="card"><h2>⏳ รอตรวจรับ</h2>${pend.length?`<div class="tw"><table class="t"><thead><tr><th>เลขที่</th><th>รายการ</th><th>ผู้ขาย</th><th class="r">วงเงิน</th><th>กำหนดส่งมอบ</th><th>ผู้ตรวจรับ</th><th></th></tr></thead><tbody>
+   ${pend.map(p=>{ const due=addDays(p.orderDate||p.date,num(p.deliverDays)||0), late=daysBetween(due,today()); return `<tr><td>${p.no}/${p.fy}</td><td><b>${esc(p.title)}</b><div>${tag(STATUS[p.status][0],STATUS[p.status][1])}</div></td><td>${esc(p.vendor?.name)}</td><td class="r">${money(calc(p).total)}</td><td>${thShort(due)} ${late>0&&p.status==='ordered'?tag('เลย '+late+' วัน','t-bad'):''}</td><td class="small">${p.inspectors.map(x=>esc(x.name)).join('<br>')}</td><td><button class="btn sm ok" onclick="inspectModal('${p.id}')">✅ บันทึกตรวจรับ</button></td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty"><div class="e">✅</div>ไม่มีรายการรอตรวจรับ</div>'}</div>
+  <div class="card"><h2>📗 บันทึกตรวจรับพัสดุ</h2>${done.length?`<div class="tw"><table class="t"><thead><tr><th>เลขที่</th><th>รายการ</th><th>วันที่ตรวจรับ</th><th class="r">มูลค่า</th><th>ผลการตรวจรับ</th><th></th></tr></thead><tbody>
+   ${done.map(p=>`<tr><td>${p.no}/${p.fy}</td><td>${esc(p.title)}<div class="small muted">${esc(p.vendor?.name)}</div></td><td>${thShort(p.inspectDate)}</td><td class="r">${money(calc(p).total)}</td><td>${tag(p.inspectNote||'ถูกต้องครบถ้วน','t-ok')}</td><td><button class="btn sm" onclick="openProcDocs('${p.id}','inspect')">📄 ใบตรวจรับ</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มี</div>'}</div>`;
+}
+function inspectModal(id){
+  const p=getP(id);
+  openModal('✅ บันทึกตรวจรับพัสดุ · '+esc(p.title), `
+   <div class="grid g2"><div><label class="f">วันที่ส่งมอบ/ตรวจรับ</label><input class="in" type="date" id="i_d" value="${today()}"></div>
+   <div><label class="f">ผลการตรวจรับ</label><select class="in" id="i_r"><option>ถูกต้องครบถ้วน</option><option>ถูกต้องบางส่วน (ส่งมอบไม่ครบ)</option></select></div></div>
+   <div style="margin-top:10px"><label class="f">เลขที่ใบส่งของ/ใบแจ้งหนี้</label><input class="in" id="i_inv" value="${esc(p.invoice||'')}"></div>
+   <div class="hint" style="margin-top:10px">${esc(p.inspectors.map(x=>x.name).join(', '))}</div>`,
+   `<button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn ok" onclick="doInspect('${id}')">บันทึกตรวจรับ</button>`);
+}
+function doInspect(id){
+  const p=getP(id); p.inspectDate=val('i_d'); p.inspectNote=val('i_r'); p.invoice=val('i_inv'); if(!p.orderDate) p.orderDate=p.date;
+  p.status='inspected'; log(p,'บันทึกตรวจรับ: '+p.inspectNote); save(); closeModal(); render(); toast('บันทึกตรวจรับแล้ว'); postInspect(id);
+}
+function postInspect(id){
+  const p=getP(id); if(p.type!=='buy') return;
+  const th=S.settings.th;
+  const rows=p.items.map((it,i)=>{ const def=num(it.price)>=th.assetMin?'asset':'stock'; const tpl=TPL.find(t=>t.name===it.name);
+    return `<tr><td>${esc(it.name)}<div class="small muted">${int(it.qty)} ${esc(it.unit)} × ${money(it.price)}</div></td><td><select class="in" id="pi_${i}"><option value="">ไม่บันทึก</option><option value="asset" ${def==='asset'?'selected':''}>ทะเบียนครุภัณฑ์</option><option value="stock" ${def==='stock'?'selected':''}>บัญชีวัสดุ (รับเข้า)</option></select></td>
+    <td><select class="in" id="pc_${i}">${[...Object.keys(ASSET_CATS),...STOCK_CATS].map(cn=>`<option ${(tpl&&tpl.cat===cn)||(!tpl&&cn===(def==='asset'?'ครุภัณฑ์สำนักงาน':'วัสดุสำนักงาน'))?'selected':''}>${cn}</option>`).join('')}</select></td></tr>`; }).join('');
+  openModal('📥 นำพัสดุเข้าทะเบียน', `<div class="alert info">ตรวจรับแล้ว — เลือกว่าจะบันทึกแต่ละรายการเข้าทะเบียนครุภัณฑ์ (ราคาต่อหน่วยตั้งแต่ ${int(th.assetMin)} บาท) หรือบัญชีวัสดุ</div>
+   <div class="tw"><table class="t"><thead><tr><th>รายการ</th><th>บันทึกเป็น</th><th>หมวด</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+   `<button class="btn" onclick="closeModal()">ข้าม</button><button class="btn pri" onclick="doPostInspect('${id}')">บันทึกเข้าทะเบียน</button>`);
+}
+function doPostInspect(id){
+  const p=getP(id); let na=0, ns=0;
+  p.items.forEach((it,i)=>{
+    const mode=val('pi_'+i), cat=val('pc_'+i);
+    if(mode==='asset'){ for(let q=0;q<Math.max(1,Math.round(num(it.qty)));q++){ S.assets.push({id:uid(),code:nextAssetCode(cat),name:it.name,cat,date:p.inspectDate||today(),cost:num(it.price),life:ASSET_CATS[cat]||5,location:p.dept||'',procId:p.id,vendor:p.vendor?.name,status:'ใช้งาน'}); na++; } }
+    if(mode==='stock'){ let s=S.stock.find(x=>x.name.trim()===it.name.trim()); if(!s){ s={id:uid(),code:'ว.'+String(S.stock.length+1).padStart(3,'0'),name:it.name,cat:STOCK_CATS.includes(cat)?cat:'วัสดุอื่น',unit:it.unit||'หน่วย',qty:0,min:0,price:num(it.price)}; S.stock.push(s);} s.qty=num(s.qty)+num(it.qty); s.price=num(it.price); S.stockTx.push({id:uid(),date:p.inspectDate||today(),sid:s.id,type:'in',qty:num(it.qty),price:num(it.price),note:`รับจากใบสั่งซื้อ ${p.no}/${p.fy} (${p.vendor?.name||''})`}); ns++; }
+  });
+  save(); closeModal(); render(); toast(`บันทึกครุภัณฑ์ ${na} รายการ · วัสดุ ${ns} รายการ`);
+}
+function nextAssetCode(cat){ const fy=fyOf(today()); const n=S.assets.filter(a=>a.cat===cat).length+1; const pre={'ครุภัณฑ์คอมพิวเตอร์':'416','ครุภัณฑ์สำนักงาน':'400','ครุภัณฑ์ยานพาหนะและขนส่ง':'401','ครุภัณฑ์ไฟฟ้าและวิทยุ':'402','ครุภัณฑ์โฆษณาและเผยแพร่':'403'}[cat]||'499'; return `${pre}-${String(fy).slice(2)}-${String(n).padStart(4,'0')}`; }
+
+/* ===================== หน้า: สัญญา ===================== */
+function pContract(){
+  const ps=procsFY().filter(p=>calc(p).needContract||p.contract?.no);
+  const gsum=ps.reduce((a,p)=>a+num(p.contract?.guarAmt),0), vsum=ps.reduce((a,p)=>a+calc(p).total,0);
+  const miss=ps.filter(p=>calc(p).guar && !num(p.contract?.guarAmt)).length;
+  return `<div class="grid g4" style="margin-bottom:18px">
+   <div class="kpi"><div class="l">สัญญา/ข้อตกลง</div><div class="v">${ps.length}</div></div>
+   <div class="kpi" style="--c:#16a34a"><div class="l">มูลค่ารวม</div><div class="v">${money(vsum)}</div></div>
+   <div class="kpi" style="--c:#f59e0b"><div class="l">หลักประกันรวม</div><div class="v">${money(gsum)}</div></div>
+   <div class="kpi" style="--c:#ef4444"><div class="l">ต้องวางแต่ยังไม่บันทึก</div><div class="v">${miss}</div></div></div>
+  <div class="alert info">📌 วงเงินเกิน ${int(S.settings.th.noContract)} บาท ต้องทำสัญญา/ข้อตกลงเป็นหนังสือ · หลักประกันสัญญาร้อยละ ${S.settings.th.guarRate} (ระเบียบฯ ข้อ 168) · คืนหลักประกันเมื่อพ้นข้อผูกพัน/ระยะรับประกัน</div>
+  <div class="card"><h2>📑 ทะเบียนสัญญา · หลักประกัน <span class="sp"></span><button class="btn sm" onclick="openDocs([docGuarReg()],null,'ทะเบียนหลักประกัน')">📄 พิมพ์ทะเบียนหลักประกัน</button></h2>
+  ${ps.length?`<div class="tw"><table class="t"><thead><tr><th>เลขที่สัญญา</th><th>รายการ</th><th>คู่สัญญา</th><th class="r">วงเงิน</th><th>สิ้นสุด</th><th>หลักประกัน</th><th>คืน</th><th></th></tr></thead><tbody>
+  ${ps.map(p=>{const c=calc(p),k=p.contract||{}; return `<tr><td>${k.no?esc(k.no):tag('ยังไม่ระบุ','t-bad')}<div class="small muted">${thShort(k.date)}</div></td><td>${esc(p.title)}</td><td>${esc(p.vendor?.name)}</td><td class="r">${money(c.total)}</td><td>${thShort(k.end)}</td>
+   <td>${num(k.guarAmt)?`${money(k.guarAmt)}<div class="small muted">${esc(k.guarType||'')}</div>`:c.guar?tag('ต้องวาง '+money(c.guar),'t-warn'):tag('ไม่ต้องวาง','t-gray')}</td>
+   <td>${k.returned?tag('คืนแล้ว','t-ok'):k.guarReturn?thShort(k.guarReturn):'-'}</td><td><button class="btn sm" onclick="manage('${p.id}')">⚙️ จัดการ</button></td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty"><div class="e">📑</div>ยังไม่มีรายการที่ต้องทำสัญญาในปีงบประมาณนี้</div>'}</div>`;
+}
+
+/* ===================== หน้า: ครุภัณฑ์ ===================== */
+function depAt(a, endIso){
+  if(!a.date || endIso<a.date) return 0;
+  const days=daysBetween(a.date,endIso)+1, annual=(num(a.cost)-1)/Math.max(1,num(a.life));
+  return r2(Math.min(num(a.cost)-1, annual*days/365));
+}
+function depFY(a,fy){ const [s,e]=fyRange(fy); return r2(depAt(a,e)-depAt(a,addDays(s,-1))); }
+let AQ='';
+function pAsset(){
+  const fy=S.viewFY, [,end]=fyRange(fy);
+  const list=S.assets.filter(a=>!AQ||(a.name+a.code+a.location+a.cat).includes(AQ));
+  const cost=S.assets.reduce((x,a)=>x+num(a.cost),0), dep=S.assets.reduce((x,a)=>x+depFY(a,fy),0), acc=S.assets.reduce((x,a)=>x+depAt(a,end),0);
+  return `<div class="grid g4" style="margin-bottom:18px">
+   <div class="kpi"><div class="l">ครุภัณฑ์ทั้งหมด</div><div class="v">${S.assets.length}</div><div class="s">รายการ</div></div>
+   <div class="kpi" style="--c:#16a34a"><div class="l">มูลค่าทุน</div><div class="v">${money(cost)}</div></div>
+   <div class="kpi" style="--c:#f59e0b"><div class="l">ค่าเสื่อมราคา ปีงบ ${fy}</div><div class="v">${money(dep)}</div></div>
+   <div class="kpi" style="--c:#7c3aed"><div class="l">มูลค่าสุทธิ ณ 30 ก.ย. ${fy}</div><div class="v">${money(cost-acc)}</div></div></div>
+  <div class="card"><div class="row"><input class="in" style="max-width:260px" placeholder="🔍 ค้นหาครุภัณฑ์" value="${esc(AQ)}" onchange="AQ=this.value;render()"><span class="sp"></span>
+   <button class="btn sm" onclick="openDocs([docAssetReg()],null,'ทะเบียนครุภัณฑ์')">📄 ทะเบียนครุภัณฑ์ + ค่าเสื่อม</button><button class="btn sm pri" onclick="assetModal()">＋ เพิ่มครุภัณฑ์</button></div>
+   <div class="hint" style="margin-top:6px">คำนวณค่าเสื่อมราคาแบบเส้นตรง (ราคาทุน − 1 บาท) ÷ อายุการใช้งาน คิดตามจำนวนวันที่ใช้งานจริง · ปีงบประมาณสิ้นสุด 30 กันยายน</div></div>
+  ${list.length?`<div class="tw"><table class="t"><thead><tr><th>รหัส</th><th>รายการ</th><th>วันที่ได้มา</th><th class="r">ราคาทุน</th><th class="r">อายุ</th><th class="r">ค่าเสื่อม/ปี</th><th class="r">ค่าเสื่อมปีนี้</th><th class="r">สะสม</th><th class="r">มูลค่าสุทธิ</th><th>สถานะ</th><th></th></tr></thead><tbody>
+  ${list.map(a=>{const acc=depAt(a,end); return `<tr><td class="small">${esc(a.code)}</td><td><b>${esc(a.name)}</b><div class="small muted">${esc(a.cat)} · ${esc(a.location||'')}</div></td><td>${thShort(a.date)}</td><td class="r">${money(a.cost)}</td><td class="r">${a.life} ปี</td><td class="r">${money((num(a.cost)-1)/Math.max(1,num(a.life)))}</td><td class="r">${money(depFY(a,fy))}</td><td class="r">${money(acc)}</td><td class="r"><b>${money(num(a.cost)-acc)}</b></td><td>${tag(a.status||'ใช้งาน',a.status==='ชำรุด'?'t-warn':a.status==='จำหน่ายแล้ว'?'t-gray':'t-ok')}</td><td><button class="btn sm" onclick="assetModal('${a.id}')">✏️</button></td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty card"><div class="e">🖥️</div>ยังไม่มีครุภัณฑ์ — เพิ่มเอง หรือบันทึกอัตโนมัติเมื่อตรวจรับพัสดุ</div>'}`;
+}
+function assetModal(id){
+  const a=id?S.assets.find(x=>x.id===id):{name:'',cat:'ครุภัณฑ์สำนักงาน',date:today(),cost:'',life:5,location:'',status:'ใช้งาน',code:''};
+  openModal(id?'✏️ แก้ไขครุภัณฑ์':'＋ เพิ่มครุภัณฑ์', `<div class="grid g2">
+   <div><label class="f">ชื่อครุภัณฑ์ *</label><input class="in" id="a_n" value="${esc(a.name)}"></div>
+   <div><label class="f">หมวด</label><select class="in" id="a_c" onchange="document.getElementById('a_l').value=ASSET_CATS[this.value]||5">${Object.keys(ASSET_CATS).map(x=>`<option ${a.cat===x?'selected':''}>${x}</option>`).join('')}</select></div>
+   <div><label class="f">รหัสครุภัณฑ์</label><input class="in" id="a_code" value="${esc(a.code)}" placeholder="เว้นว่างให้ระบบออกเลข"></div>
+   <div><label class="f">วันที่ได้มา</label><input class="in" type="date" id="a_d" value="${a.date}"></div>
+   <div><label class="f">ราคาทุน (บาท) *</label><input class="in" type="number" id="a_cost" value="${esc(a.cost)}"></div>
+   <div><label class="f">อายุการใช้งาน (ปี)</label><input class="in" type="number" id="a_l" value="${esc(a.life)}"></div>
+   <div><label class="f">สถานที่ตั้ง/ผู้รับผิดชอบ</label><input class="in" id="a_loc" value="${esc(a.location)}"></div>
+   <div><label class="f">สถานะ</label><select class="in" id="a_s">${['ใช้งาน','ชำรุด','รอจำหน่าย','จำหน่ายแล้ว'].map(x=>`<option ${a.status===x?'selected':''}>${x}</option>`).join('')}</select></div></div>`,
+   `${id?`<button class="btn bad" onclick="if(confirm('ลบครุภัณฑ์นี้?')){S.assets=S.assets.filter(x=>x.id!=='${id}');save();closeModal();render()}">🗑 ลบ</button><span class="sp"></span>`:''}<button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn pri" onclick="saveAsset('${id||''}')">บันทึก</button>`);
+}
+function saveAsset(id){
+  if(!val('a_n').trim()||!num(val('a_cost'))) return toast('กรอกชื่อและราคาทุน');
+  const d={name:val('a_n').trim(),cat:val('a_c'),date:val('a_d')||today(),cost:num(val('a_cost')),life:num(val('a_l'))||5,location:val('a_loc'),status:val('a_s')};
+  d.code=val('a_code').trim()||nextAssetCode(d.cat);
+  if(id) Object.assign(S.assets.find(x=>x.id===id),d); else S.assets.push({id:uid(),...d});
+  save(); closeModal(); render(); toast('บันทึกแล้ว');
+}
+
+/* ===================== หน้า: วัสดุ ===================== */
+function pStock(){
+  const val$=S.stock.reduce((a,s)=>a+num(s.qty)*num(s.price),0), low=S.stock.filter(s=>num(s.qty)<=num(s.min));
+  return `<div class="grid g3" style="margin-bottom:18px">
+   <div class="kpi"><div class="l">รายการวัสดุ</div><div class="v">${S.stock.length}</div></div>
+   <div class="kpi" style="--c:#16a34a"><div class="l">มูลค่าคงเหลือ</div><div class="v">${money(val$)}</div><div class="s">บาท</div></div>
+   <div class="kpi" style="--c:#ef4444"><div class="l">ต่ำกว่าจุดสั่งซื้อ</div><div class="v">${low.length}</div></div></div>
+  ${low.length?`<div class="alert bad">🔴 <b>เตือนวัสดุใกล้หมด!</b> ${low.map(s=>esc(s.name)+' ('+int(s.qty)+' '+esc(s.unit)+')').join(', ')}</div>`:''}
+  <div class="card"><div class="row"><b>📦 ทะเบียนคุมวัสดุ</b><span class="sp"></span><button class="btn sm" onclick="openDocs([docStockSummary()],null,'รายงานวัสดุคงเหลือ')">📄 รายงานวัสดุคงเหลือ</button><button class="btn sm pri" onclick="stockModal()">＋ เพิ่มวัสดุ</button></div></div>
+  ${S.stock.length?`<div class="tw"><table class="t"><thead><tr><th>รหัส</th><th>ชื่อวัสดุ</th><th>หมวด</th><th class="r">คงเหลือ</th><th class="r">จุดสั่งซื้อ</th><th class="r">ราคา/หน่วย</th><th class="r">มูลค่า</th><th></th></tr></thead><tbody>
+  ${S.stock.map(s=>`<tr><td>${esc(s.code)}</td><td><b>${esc(s.name)}</b></td><td class="small">${esc(s.cat)}</td><td class="r">${num(s.qty)<=num(s.min)?'⚠️ ':''}<b>${int(s.qty)}</b> ${esc(s.unit)}</td><td class="r">${int(s.min)}</td><td class="r">${money(s.price)}</td><td class="r">${money(num(s.qty)*num(s.price))}</td>
+   <td style="white-space:nowrap"><button class="btn sm ok" onclick="txModal('${s.id}','in')">＋ รับ</button> <button class="btn sm warn" onclick="txModal('${s.id}','out')">− จ่าย</button> <button class="btn sm" onclick="openDocs([docStockCard('${s.id}')],null,'บัญชีวัสดุ')" title="บัญชีวัสดุ">📄</button> <button class="btn sm" onclick="stockModal('${s.id}')">✏️</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty card"><div class="e">📦</div>ยังไม่มีวัสดุ — เพิ่มเอง หรือบันทึกอัตโนมัติเมื่อตรวจรับ</div>'}
+  <div class="card" style="margin-top:18px"><h2>🧾 ความเคลื่อนไหวล่าสุด</h2>${S.stockTx.length?`<div class="tw"><table class="t"><thead><tr><th>วันที่</th><th>วัสดุ</th><th>ประเภท</th><th class="r">จำนวน</th><th>หมายเหตุ</th></tr></thead><tbody>${S.stockTx.slice(-15).reverse().map(t=>{const s=S.stock.find(x=>x.id===t.sid);return `<tr><td>${thShort(t.date)}</td><td>${esc(s?.name||'-')}</td><td>${t.type==='in'?tag('รับเข้า','t-ok'):tag('จ่ายออก','t-warn')}</td><td class="r">${int(t.qty)}</td><td class="small">${esc(t.note||'')}</td></tr>`;}).join('')}</tbody></table></div>`:'<div class="muted small">ยังไม่มี</div>'}</div>`;
+}
+function stockModal(id){
+  const s=id?S.stock.find(x=>x.id===id):{code:'ว.'+String(S.stock.length+1).padStart(3,'0'),name:'',cat:'วัสดุสำนักงาน',unit:'',qty:0,min:0,price:''};
+  openModal(id?'✏️ แก้ไขวัสดุ':'＋ เพิ่มวัสดุ', `<div class="grid g2">
+   <div><label class="f">รหัส</label><input class="in" id="s_code" value="${esc(s.code)}"></div>
+   <div><label class="f">ชื่อวัสดุ *</label><input class="in" id="s_n" value="${esc(s.name)}"></div>
+   <div><label class="f">หมวด</label><select class="in" id="s_c">${STOCK_CATS.map(x=>`<option ${s.cat===x?'selected':''}>${x}</option>`).join('')}</select></div>
+   <div><label class="f">หน่วยนับ</label><input class="in" id="s_u" value="${esc(s.unit)}" placeholder="รีม, กล่อง, ชิ้น"></div>
+   ${id?'':`<div><label class="f">ยอดยกมา</label><input class="in" type="number" id="s_q" value="0"></div>`}
+   <div><label class="f">จุดสั่งซื้อ (แจ้งเตือนเมื่อเหลือ ≤)</label><input class="in" type="number" id="s_min" value="${esc(s.min)}"></div>
+   <div><label class="f">ราคาต่อหน่วย</label><input class="in" type="number" id="s_p" value="${esc(s.price)}"></div></div>`,
+   `${id?`<button class="btn bad" onclick="if(confirm('ลบวัสดุนี้?')){S.stock=S.stock.filter(x=>x.id!=='${id}');save();closeModal();render()}">🗑 ลบ</button><span class="sp"></span>`:''}<button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn pri" onclick="saveStock('${id||''}')">บันทึก</button>`);
+}
+function saveStock(id){
+  if(!val('s_n').trim()) return toast('กรอกชื่อวัสดุ');
+  const d={code:val('s_code'),name:val('s_n').trim(),cat:val('s_c'),unit:val('s_u')||'หน่วย',min:num(val('s_min')),price:num(val('s_p'))};
+  if(id) Object.assign(S.stock.find(x=>x.id===id),d); else { const s={id:uid(),...d,qty:num(val('s_q'))}; S.stock.push(s); if(s.qty) S.stockTx.push({id:uid(),date:today(),sid:s.id,type:'in',qty:s.qty,price:s.price,note:'ยอดยกมา'}); }
+  save(); closeModal(); render(); toast('บันทึกแล้ว');
+}
+function txModal(id,type){
+  const s=S.stock.find(x=>x.id===id);
+  openModal((type==='in'?'＋ รับวัสดุเข้า':'− จ่ายวัสดุ')+' · '+esc(s.name), `<div class="grid g2">
+   <div><label class="f">วันที่</label><input class="in" type="date" id="t_d" value="${today()}"></div>
+   <div><label class="f">จำนวน (${esc(s.unit)}) ${type==='out'?'· คงเหลือ '+int(s.qty):''}</label><input class="in" type="number" id="t_q" min="1" value="1"></div></div>
+   <div style="margin-top:10px"><label class="f">${type==='in'?'รับจาก/เลขที่เอกสาร':'ผู้เบิก/หน่วยงาน'}</label><input class="in" id="t_n" list="deptList2"><datalist id="deptList2">${S.settings.depts.map(d=>`<option value="${esc(d)}">`).join('')}</datalist></div>`,
+   `<button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn pri" onclick="saveTx('${id}','${type}')">บันทึก</button>`);
+}
+function saveTx(id,type){
+  const s=S.stock.find(x=>x.id===id), q=num(val('t_q'));
+  if(q<=0) return toast('จำนวนต้องมากกว่า 0');
+  if(type==='out' && q>num(s.qty)) return toast('จำนวนเบิกมากกว่าคงเหลือ');
+  s.qty=num(s.qty)+(type==='in'?q:-q);
+  S.stockTx.push({id:uid(),date:val('t_d')||today(),sid:id,type,qty:q,price:num(s.price),note:val('t_n')});
+  save(); closeModal(); render(); toast('บันทึกแล้ว');
+}
+
+/* ===================== หน้า: TOR ===================== */
+function pTor(){
+  return `<div class="card"><h2>📝 คลังตัวอย่างครุภัณฑ์/งานจ้าง — เลือกแล้วสร้าง TOR อัตโนมัติ</h2>
+   <div class="hint" style="margin-bottom:12px">ตัวอย่างคุณลักษณะเป็นแนวทางเริ่มต้น ควรตรวจสอบกับเกณฑ์ราคากลาง/บัญชีราคามาตรฐานฉบับล่าสุดก่อนใช้งานจริง และแก้ไขให้ตรงความต้องการ</div>
+   <div class="grid g4">${TPL.map(t=>`<div class="tpl" onclick="torModal('${t.k}')"><div class="e">${t.e}</div><b>${esc(t.name)}</b><span class="small muted">${t.type==='buy'?'ซื้อ':'จ้าง'}${t.price?' · ~'+int(t.price)+' บ./'+t.unit:''}</span></div>`).join('')}</div></div>`;
+}
+let TT=null;
+function torModal(k){
+  const t=TPL.find(x=>x.k===k); TT={...clone(t), qty:1, title:t.k==='blank'?'':t.name};
+  openModal(`${t.e} สร้าง TOR · ${esc(t.name)}`, `<div class="grid g3">
+    <div style="grid-column:span 2"><label class="f">ชื่อรายการ</label><input class="in" value="${esc(TT.title)}" oninput="TT.title=this.value"></div>
+    <div><label class="f">ประเภท</label><select class="in" onchange="TT.type=this.value"><option value="buy" ${TT.type==='buy'?'selected':''}>ซื้อ</option><option value="hire" ${TT.type==='hire'?'selected':''}>จ้าง</option></select></div>
+    <div><label class="f">จำนวน</label><input class="in" type="number" value="1" oninput="TT.qty=this.value"></div>
+    <div><label class="f">หน่วย</label><input class="in" value="${esc(TT.unit)}" oninput="TT.unit=this.value"></div>
+    <div><label class="f">ราคา/หน่วย (ประมาณการ)</label><input class="in" type="number" value="${TT.price||''}" oninput="TT.price=this.value"></div></div>
+   <h3>คุณลักษณะเฉพาะ / ขอบเขตงาน (แก้ไขได้ หนึ่งข้อต่อบรรทัด)</h3>
+   <textarea class="in" style="min-height:200px" oninput="TT.specs=this.value.split('\\n')">${esc(TT.specs.join('\n'))}</textarea>`,
+   `<button class="btn" onclick="openDocs([docTor(TT)],null,'TOR')">📄 ดู/พิมพ์ TOR</button><button class="btn pri" onclick="torToWizard()">✨ ใช้สร้างรายการจัดซื้อ ▸</button>`, true);
+}
+function torToWizard(){
+  if(!TT.title.trim()) return toast('กรอกชื่อรายการ');
+  const p=(W&&location.hash==='#new')?W.p:blankProc();
+  p.type=TT.type; if(!p.title) p.title=TT.title; p.specs=TT.specs.filter(s=>s.trim());
+  const it={name:TT.title,qty:TT.qty||1,unit:TT.unit,price:TT.price||''};
+  if(p.items.length===1&&!p.items[0].name) p.items=[it]; else p.items.push(it);
+  W={step:1,p,edit:W?.edit||false}; closeModal(); if(location.hash==='#new') render(); else location.hash='#new'; toast('นำเข้า Wizard แล้ว');
+}
+function pickTplToWizard(){ openModal('📝 เลือกจากคลัง TOR', `<div class="grid g3">${TPL.filter(t=>t.k!=='blank').map(t=>`<div class="tpl" onclick="torModal('${t.k}')"><div class="e">${t.e}</div><b>${esc(t.name)}</b></div>`).join('')}</div>`,'',true); }
+
+/* ===================== หน้า: พร้อมรับตรวจ ===================== */
+function procAudit(p){
+  const c=calc(p), th=S.settings.th, r=[];
+  r.push(['รายงานขอซื้อ/ขอจ้าง',true]);
+  r.push(['อนุมัติโดยหัวหน้าหน่วยงาน',p.status!=='draft']);
+  if(c.m.egp) r.push(['เลขโครงการ e-GP',!!p.egpNo]);
+  if(c.needContract) r.push(['สัญญา/ข้อตกลงเป็นหนังสือ',!!p.contract?.no]);
+  if(c.guar) r.push(['หลักประกันสัญญา',num(p.contract?.guarAmt)>0]);
+  r.push(['ผู้ตรวจรับครบ', p.inspectors.filter(x=>x.name).length>=(c.single?1:3)]);
+  if(['inspected','paid'].includes(p.status)) r.push(['ใบตรวจรับพัสดุ',!!p.inspectDate]);
+  if(['inspected','paid'].includes(p.status) && p.type==='buy' && p.items.some(i=>num(i.price)>=th.assetMin)) r.push(['ลงทะเบียนครุภัณฑ์',S.assets.some(a=>a.procId===p.id)]);
+  return r;
+}
+function orgAudit(){
+  const ch=S.settings.checks;
+  return [
+   ['plan','ประกาศเผยแพร่แผนการจัดซื้อจัดจ้างประจำปี','พ.ร.บ.ฯ ม.11 · ระเบียบฯ ข้อ 11–13'],
+   ['sor1','จัดทำสรุปผลการจัดซื้อจัดจ้างรายเดือน (แบบ สขร.1) และเผยแพร่','พ.ร.บ.ข้อมูลข่าวสารของราชการ พ.ศ. 2540 ม.9 (8)'],
+   ['committee','มีคำสั่งแต่งตั้งเจ้าหน้าที่/หัวหน้าเจ้าหน้าที่พัสดุ','ระเบียบฯ ข้อ 4 (นิยาม) และการมอบหมายงาน'],
+   ['egpUser','ผู้ใช้งานระบบ e-GP ของหน่วยงานเป็นปัจจุบัน',''],
+   ['yearInspect','แต่งตั้งคณะกรรมการตรวจสอบพัสดุประจำปีและรายงานผล','ระเบียบฯ ข้อ 213']
+  ].map(x=>[...x,!!ch[x[0]]]);
+}
+function auditScore(){
+  let ok=0,all=0; procsFY().forEach(p=>procAudit(p).forEach(r=>{all++; if(r[1]) ok++;}));
+  orgAudit().forEach(x=>{all++; if(x[3]) ok++;});
+  const low=S.stock.filter(s=>num(s.qty)<=num(s.min)).length; all++; if(!low) ok++;
+  return all?Math.round(ok/all*100):0;
+}
+function pAudit(){
+  const ps=procsFY(), score=auditScore();
+  const rows=ps.map(p=>{const r=procAudit(p), ok=r.filter(x=>x[1]).length; return {p,r,ok,all:r.length};});
+  const fix=rows.filter(x=>x.ok<x.all);
+  return `<div class="hero"><div class="ring" style="--p:${score}"><span>${score}%</span></div><div><h2>🛡️ ความพร้อมรับการตรวจสอบ (สตง./ผู้ตรวจสอบภายใน)</h2><div class="sub">ปีงบประมาณ ${S.viewFY} · ตรวจ ${ps.length} รายการ · ต้องแก้ไข ${fix.length} รายการ</div></div>
+   <div class="nums"><div><button class="btn" onclick="openDocs([docAuditReport()],null,'รายงานความพร้อม')">📄 พิมพ์รายงาน</button></div></div></div>
+  <div class="grid g2" style="align-items:start">
+   <div class="card"><h2>🏛️ ระดับหน่วยงาน <span class="hint">(ติ๊กเมื่อดำเนินการแล้ว)</span></h2><ul class="chk">
+    ${orgAudit().map(x=>`<li><input type="checkbox" ${x[3]?'checked':''} onchange="S.settings.checks['${x[0]}']=this.checked;save();render()"><div>${esc(x[1])}${x[2]?`<small>${esc(x[2])}</small>`:''}</div></li>`).join('')}
+    <li><span class="ico">${S.stock.some(s=>num(s.qty)<=num(s.min))?'❌':'✅'}</span><div>วัสดุไม่ต่ำกว่าจุดสั่งซื้อ<small>บัญชีวัสดุเป็นปัจจุบัน</small></div></li></ul></div>
+   <div class="card"><h2>⚠️ รายการต้องแก้ ${tag(fix.length,'t-bad')}</h2>
+    ${fix.length?fix.map(x=>`<div class="alert warn"><div><b>#${x.p.no} ${esc(x.p.title)}</b><div class="small">${x.r.filter(r=>!r[1]).map(r=>'✗ '+r[0]).join(' · ')}</div></div><button class="btn sm go" onclick="manage('${x.p.id}')">แก้ไข</button></div>`).join(''):'<div class="empty"><div class="e">🎉</div>ทุกรายการครบถ้วน</div>'}</div></div>
+  <div class="card"><h2>📋 ตรวจรายรายการ</h2>${rows.length?`<div class="tw"><table class="t"><thead><tr><th>เลขที่</th><th>รายการ</th><th>รายการตรวจ</th><th class="r">ครบ</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.p.no}/${x.p.fy}</td><td>${esc(x.p.title)}</td><td class="small">${x.r.map(r=>`<span style="white-space:nowrap">${r[1]?'✅':'❌'} ${r[0]}</span>`).join(' &nbsp; ')}</td><td class="r">${tag(x.ok+'/'+x.all,x.ok===x.all?'t-ok':'t-bad')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีรายการ</div>'}</div>`;
+}
+
+/* ===================== หน้า: รายงาน ===================== */
+let RM=null;
+function pReport(){
+  const ps=procsFY(), cs=ps.map(calc), tot=cs.reduce((a,c)=>a+c.total,0), wht=cs.reduce((a,c)=>a+c.wht,0);
+  const [s]=fyRange(S.viewFY); const months=[]; for(let i=0;i<12;i++){ const d=new Date(s+'T00:00:00'); d.setMonth(d.getMonth()+i); months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')); }
+  if(!RM||!months.includes(RM)) RM=months.find(m=>m===today().slice(0,7))||months[0];
+  const byM=months.map(m=>{const sel=ps.filter(p=>p.date.slice(0,7)===m); return [m,sel.length,sel.reduce((a,p)=>a+calc(p).total,0)];});
+  const mx=Math.max(1,...byM.map(x=>x[2]));
+  return `<div class="grid g4" style="margin-bottom:18px">
+   <div class="kpi"><div class="l">รายการทั้งปี</div><div class="v">${ps.length}</div></div>
+   <div class="kpi" style="--c:#16a34a"><div class="l">มูลค่ารวม</div><div class="v">${money(tot)}</div></div>
+   <div class="kpi" style="--c:#f59e0b"><div class="l">ภาษีหัก ณ ที่จ่าย</div><div class="v">${money(wht)}</div></div>
+   <div class="kpi" style="--c:#7c3aed"><div class="l">งบประมาณคงเหลือ</div><div class="v">${num(S.settings.budget)?money(num(S.settings.budget)-tot):'–'}</div></div></div>
+  <div class="grid g2" style="align-items:start">
+   <div class="card"><h2>📄 ออกรายงาน</h2>
+    <div class="alert info"><div style="flex:1"><b>แบบ สขร.1</b> — สรุปผลการดำเนินการจัดซื้อจัดจ้างในรอบเดือน<div class="row" style="margin-top:6px"><select class="in" style="width:auto" onchange="RM=this.value">${months.map(m=>`<option value="${m}" ${m===RM?'selected':''}>${TH_MONTHS[+m.slice(5)-1]} ${+m.slice(0,4)+543}</option>`).join('')}</select><button class="btn sm pri" onclick="openDocs([docSor1(RM)],null,'สขร1')">สร้าง สขร.1</button></div></div></div>
+    <div class="alert info"><div style="flex:1"><b>รายงานสรุปผลการจัดซื้อจัดจ้าง ปีงบประมาณ ${S.viewFY}</b><div class="small">สรุปตามวิธี สถานะ ภาษี ครุภัณฑ์ วัสดุ</div></div><button class="btn sm pri" onclick="openDocs([docAnnual()],null,'รายงานประจำปี')">สร้าง</button></div>
+    <div class="alert info"><div style="flex:1"><b>ทะเบียนคุมการจัดซื้อจัดจ้าง</b><div class="small">ส่งออกเป็น Excel (CSV) หรือเอกสาร</div></div><button class="btn sm" onclick="exportCSV()">CSV</button> <button class="btn sm pri" onclick="openDocs([docRegister()],null,'ทะเบียนคุม')">เอกสาร</button></div>
+   </div>
+   <div class="card"><h2>📈 มูลค่ารายเดือน</h2>${byM.map(([m,n,v])=>`<div class="row small" style="margin-bottom:6px"><span style="width:62px">${TH_MON[+m.slice(5)-1]} ${String(+m.slice(0,4)+543).slice(2)}</span><div class="bar" style="flex:1"><i style="width:${v/mx*100}%"></i></div><span style="width:120px" class="r">${money(v)}</span><span style="width:30px" class="r muted">${n}</span></div>`).join('')}</div></div>`;
+}
+
+/* ===================== หน้า: ตั้งค่า ===================== */
+function pSettings(){
+  const s=S.settings, th=s.th;
+  const f=(lbl,key,ph='',type='text')=>`<div><label class="f">${lbl}</label><input class="in" type="${type}" value="${esc(s[key])}" placeholder="${ph}" onchange="S.settings['${key}']=${type==='number'?'num(this.value)':'this.value'};save()"></div>`;
+  const t=(lbl,key,hint='')=>`<div><label class="f">${lbl}</label><input class="in" type="number" value="${th[key]}" onchange="S.settings.th['${key}']=num(this.value);save()">${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+  return `<div class="card"><h2>🏛️ ข้อมูลหน่วยงาน</h2><div class="grid g3">
+   ${f('ชื่อหน่วยงาน','orgName')}${f('ส่วนราชการ/กอง (ผู้ดำเนินการ)','division')}${f('ที่อยู่','address')}
+   ${f('โทรศัพท์','phone')}${f('เลขที่หนังสือ (ตัวอักษร+รหัส)','docPrefix','เช่น นธ ๕๒๔๐๑')}${f('งบประมาณจัดซื้อจัดจ้างปีนี้ (บาท)','budget','0 = ไม่ติดตาม','number')}</div>
+   <div class="row" style="margin-top:12px"><label class="row small"><input type="checkbox" ${s.thaiDigits?'checked':''} onchange="S.settings.thaiDigits=this.checked;save()"> ใช้เลขไทยในเอกสาร (๑ ๒ ๓)</label></div></div>
+  <div class="card"><h2>✍️ ผู้ลงนามในเอกสาร</h2><div class="grid g2">
+   ${f('หัวหน้าหน่วยงาน (ผู้อนุมัติ) — ชื่อ','headName')}${f('ตำแหน่ง','headPos')}
+   ${f('ปลัดเทศบาล — ชื่อ','clerkName')}${f('ตำแหน่ง','clerkPos')}
+   ${f('หัวหน้าเจ้าหน้าที่ — ชื่อ','chiefName')}${f('ตำแหน่ง','chiefPos')}
+   ${f('เจ้าหน้าที่พัสดุ — ชื่อ','officerName')}${f('ตำแหน่ง','officerPos')}</div></div>
+  <div class="card"><h2>🦅 ตราครุฑ</h2><div class="row">${s.garuda?`<img src="${s.garuda}" style="height:70px">`:'<span class="muted">ยังไม่มี — เอกสารจะแสดงกรอบว่างแทน</span>'}<span class="sp"></span><button class="btn" onclick="uploadGaruda()">📤 อัปโหลดรูปตราครุฑ (PNG พื้นใส)</button>${s.garuda?`<button class="btn bad" onclick="S.settings.garuda='';save();render()">ลบ</button>`:''}</div></div>
+  <div class="card"><h2>👥 บุคลากร (สำหรับเลือกเป็นผู้ตรวจรับ/กรรมการ)</h2>
+   ${s.people.map((x,i)=>`<div class="row" style="margin-bottom:6px"><input class="in" style="flex:1" value="${esc(x.name)}" onchange="S.settings.people[${i}].name=this.value;save()"><input class="in" style="flex:1" value="${esc(x.pos)}" onchange="S.settings.people[${i}].pos=this.value;save()"><button class="btn sm bad" onclick="S.settings.people.splice(${i},1);save();render()">✕</button></div>`).join('')}
+   <button class="btn sm" onclick="S.settings.people.push({name:'',pos:''});save();render()">＋ เพิ่มบุคลากร</button>
+   <h3>หน่วยงานภายใน</h3><input class="in" value="${esc(s.depts.join(', '))}" onchange="S.settings.depts=this.value.split(',').map(x=>x.trim()).filter(Boolean);save()"><div class="hint">คั่นด้วยเครื่องหมายจุลภาค</div></div>
+  <div class="card"><h2>📏 เกณฑ์วงเงินตามระเบียบ <span class="hint">(ปรับได้เมื่อมีหนังสือสั่งการใหม่)</span></h2><div class="grid g4">
+   ${t('ไม่ต้องลง e-GP ถ้าไม่เกิน','noEgp')}${t('กระบวนการย่อ ไม่เกิน','short')}${t('เฉพาะเจาะจง ไม่เกิน','specific','กฎกระทรวงกำหนดวงเงินฯ')}${t('ต้องทำสัญญา เมื่อเกิน','noContract')}
+   ${t('ต้องวางหลักประกัน เมื่อเกิน','guarantee')}${t('อัตราหลักประกัน (%)','guarRate')}${t('ผู้ตรวจรับ 1 คน ถ้าไม่เกิน','singleInspector')}${t('ครุภัณฑ์ เมื่อราคาต่อหน่วยตั้งแต่','assetMin')}
+   ${t('หัก ณ ที่จ่าย เมื่อตั้งแต่ (บาท)','whtMin')}${t('อัตราหัก ณ ที่จ่าย (%)','whtRate')}</div>
+   <div class="hint" style="margin-top:8px">⚠️ ค่าเริ่มต้นเป็นแนวทางทั่วไป โปรดตรวจสอบกับระเบียบ/หนังสือสั่งการฉบับล่าสุดของกรมบัญชีกลาง กรมส่งเสริมการปกครองท้องถิ่น และกรมสรรพากร</div></div>
+  <div class="card"><h2>💾 สำรอง / กู้คืนข้อมูล</h2><div class="alert warn">ข้อมูลเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น — ควรสำรองเป็นไฟล์สม่ำเสมอ และอย่าล้างข้อมูลเบราว์เซอร์</div>
+   <div class="row"><button class="btn pri" onclick="backup()">⬇️ ดาวน์โหลดไฟล์สำรอง (.json)</button><button class="btn" onclick="$('#jsonIn').click()">⬆️ กู้คืนจากไฟล์</button><span class="sp"></span><button class="btn" onclick="loadSample()">🧪 โหลดข้อมูลตัวอย่าง</button><button class="btn bad" onclick="if(confirm('ล้างข้อมูลทั้งหมด? (ควรสำรองก่อน)')){localStorage.removeItem(KEY);S=load();render();toast('ล้างข้อมูลแล้ว')}">🗑 ล้างข้อมูลทั้งหมด</button></div></div>`;
+}
+function uploadGaruda(){ const fi=$('#fileIn'); fi.value=''; fi.onchange=()=>{ const f=fi.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const sc=Math.min(1,300/Math.max(img.width,img.height)); const cv=document.createElement('canvas'); cv.width=img.width*sc; cv.height=img.height*sc; cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); S.settings.garuda=cv.toDataURL('image/png'); save(); render(); if(!$('#viewer').classList.contains('hidden')) showDoc(V.i); toast('อัปโหลดตราครุฑแล้ว'); }; img.src=r.result; }; r.readAsDataURL(f); }; fi.click(); }
+function backup(){ download(`สำรองข้อมูลพัสดุ_${today()}.json`, JSON.stringify(S,null,1),'application/json'); }
+$('#jsonIn').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.procs||!d.settings) throw 0; if(!confirm('กู้คืนจะเขียนทับข้อมูลปัจจุบัน ดำเนินการต่อ?')) return; localStorage.setItem(KEY,JSON.stringify(d)); S=load(); render(); toast('กู้คืนข้อมูลแล้ว'); }catch(x){ toast('ไฟล์ไม่ถูกต้อง'); } e.target.value=''; }; r.readAsText(f); };
+
+/* ===================== เอกสาร ===================== */
+const dl = (t,w) => `<span class="dl">${t||'&nbsp;'.repeat(w||30)}</span>`;
+function garuda(big){ const g=S.settings.garuda; return g?`<img class="gar ${big?'big':''}" src="${g}">`:`<span class="gph ${big?'big':''}">ตราครุฑ</span>`; }
+function memo(no,date,subject){
+  const s=S.settings;
+  return `<table class="lay"><tr><td style="width:2cm">${garuda()}</td><td class="mt" style="vertical-align:middle">บันทึกข้อความ</td><td style="width:2cm"></td></tr></table>
+  <p><b>ส่วนราชการ</b> ${dl(esc(s.division)+' '+esc(s.orgName)+' '+esc(s.phone))}</p>
+  <table class="lay"><tr><td style="width:55%"><b>ที่</b> ${dl(esc(no))}</td><td><b>วันที่</b> ${dl(thDate(date))}</td></tr></table>
+  <p><b>เรื่อง</b> ${esc(subject)}</p><hr>`;
+}
+function sign(name,pos,label='ลงชื่อ'){ return `<div class="sg">(${label})${dl('',40)}<br>(${esc(name)||'&nbsp;'.repeat(48)})<br>${esc(pos||'')}</div>`; }
+function signRight(name,pos,label){ return `<table class="lay"><tr><td style="width:40%"></td><td>${sign(name,pos,label)}</td></tr></table>`; }
+function itemsTable(p,c){
+  return `<table class="grid"><tr><th style="width:8%">ลำดับ</th><th>รายการ</th><th style="width:11%">จำนวน</th><th style="width:10%">หน่วย</th><th style="width:15%">ราคาต่อหน่วย</th><th style="width:17%">จำนวนเงิน</th></tr>
+  ${p.items.map((it,i)=>`<tr><td class="c">${i+1}</td><td>${esc(it.name)}</td><td class="c">${int(it.qty)}</td><td class="c">${esc(it.unit)}</td><td class="r">${money(it.price)}</td><td class="r">${money(num(it.qty)*num(it.price))}</td></tr>`).join('')}
+  ${c.vat?`<tr><td colspan="5" class="r">ราคาก่อนภาษีมูลค่าเพิ่ม</td><td class="r">${money(c.pre)}</td></tr><tr><td colspan="5" class="r">ภาษีมูลค่าเพิ่ม 7%</td><td class="r">${money(c.vatAmt)}</td></tr>`:''}
+  <tr><td colspan="5" class="r b">รวมเป็นเงินทั้งสิ้น</td><td class="r b">${money(c.total)}</td></tr>
+  <tr><td colspan="6" class="c">(${bahtText(c.total)})</td></tr></table>`;
+}
+function inspText(p,c){ return c.single ? `${esc(p.inspectors[0]?.name)} ตำแหน่ง ${esc(p.inspectors[0]?.pos)} เป็นผู้ตรวจรับพัสดุ` : p.inspectors.map((x,i)=>`<br>${i+1}. ${esc(x.name)} ตำแหน่ง ${esc(x.pos)} ${i===0?'ประธานกรรมการ':'กรรมการ'}`).join(''); }
+function approveBlock(p){
+  const s=S.settings;
+  return `<table class="lay" style="margin-top:10pt"><tr><td style="width:50%">${sign(s.officerName,s.officerPos)}</td><td>${sign(s.chiefName,s.chiefPos)}</td></tr></table>
+  <table class="lay" style="margin-top:8pt"><tr><td style="width:50%"><p class="b">ความเห็น${esc(s.clerkPos.replace(/ตำบล.*/,''))}</p><p>${dl('',50)}</p>${sign(s.clerkName,s.clerkPos)}</td>
+  <td><p class="b">คำสั่ง</p><p>☐ อนุมัติ &nbsp; ☐ ไม่อนุมัติ</p>${sign(s.headName,s.headPos)}</td></tr></table>`;
+}
+function vb(p){ return p.type==='buy'?'ซื้อ':'จ้าง'; }
+function DOC(key,p){
+  const s=S.settings, c=calc(p), v=vb(p), obj=p.type==='buy'?'ผู้ขาย':'ผู้รับจ้าง', no=`${s.docPrefix}/${p.no}`, ref=`พระราชบัญญัติการจัดซื้อจัดจ้างและการบริหารพัสดุภาครัฐ พ.ศ. 2560`, reg=`ระเบียบกระทรวงการคลังว่าด้วยการจัดซื้อจัดจ้างและการบริหารพัสดุภาครัฐ พ.ศ. 2560`;
+  const methodTxt = c.m.key==='ebid' ? 'วิธีประกาศเชิญชวนทั่วไป' : 'วิธีเฉพาะเจาะจง';
+  const why = c.m.key==='ebid' ? `เนื่องจากวงเงินเกินกว่าที่กำหนดในกฎกระทรวงสำหรับวิธีเฉพาะเจาะจง จึงดำเนินการตามมาตรา 55 (1)` : `เนื่องจากการจัดซื้อจัดจ้างพัสดุที่มีการผลิต จำหน่าย ก่อสร้าง หรือให้บริการทั่วไป และมีวงเงินในการจัดซื้อจัดจ้างครั้งหนึ่งไม่เกินวงเงินตามที่กำหนดในกฎกระทรวง ตามมาตรา 56 วรรคหนึ่ง (2) (ข)`;
+  const due = `ภายใน ${int(p.deliverDays||0)} วัน นับถัดจากวันลงนามในใบสั่ง${v}/สัญญา`;
+  switch(key){
+  case 'report': return memo(no,p.date,`รายงานขอ${v}${p.title} โดย${methodTxt}`) + `
+   <p><b>เรียน</b> ${esc(s.headPos)}</p>
+   <p class="ind">ด้วย ${esc(p.dept)} ${esc(s.orgName)} มีความประสงค์จะ${v}${esc(p.title)} โดย${methodTxt} ซึ่งมีรายละเอียด ดังต่อไปนี้</p>
+   <p class="ind">1. เหตุผลความจำเป็นที่ต้อง${v} : ${esc(p.reason)}</p>
+   <p class="ind">2. รายละเอียดของพัสดุที่จะ${v} : ${p.specs?.filter(Boolean).length?'ตามรายละเอียดคุณลักษณะเฉพาะ/ขอบเขตของงานแนบท้าย':'ตามรายการแนบท้าย'} จำนวน ${p.items.length} รายการ</p>
+   <p class="ind">3. ราคากลางของพัสดุที่จะ${v} เป็นเงิน ${money(c.total)} บาท (${bahtText(c.total)})</p>
+   <p class="ind">4. วงเงินที่จะ${v} : ${esc(p.budgetSrc)} เป็นเงิน ${money(c.total)} บาท</p>
+   <p class="ind">5. กำหนดเวลาที่ต้องการใช้พัสดุ : ${due}</p>
+   <p class="ind">6. วิธีที่จะ${v}และเหตุผล : ดำเนินการโดย${methodTxt} ${why}</p>
+   <p class="ind">7. หลักเกณฑ์การพิจารณาคัดเลือกข้อเสนอ : ใช้เกณฑ์ราคา</p>
+   <p class="ind">8. ข้อเสนออื่น ๆ : เห็นควรแต่งตั้ง${inspText(p,c)}</p>
+   <p class="ind">จึงเรียนมาเพื่อโปรดพิจารณา หากเห็นชอบขอได้โปรดอนุมัติให้ดำเนินการตามรายละเอียดในรายงานขอ${v}ดังกล่าวข้างต้น และลงนามในคำสั่งแต่งตั้งผู้ตรวจรับพัสดุ ตาม${ref} มาตรา 56 และ${reg} ข้อ 22 ข้อ 79</p>
+   ${approveBlock(p)}
+   <p style="page-break-before:always" class="tc">รายการแนบท้ายรายงานขอ${v} ${esc(p.title)}</p>${itemsTable(p,c)}`;
+  case 'reportShort': return memo(no,p.date,`รายงานขอ${v}${p.title} และขออนุมัติ${v} โดยวิธีเฉพาะเจาะจง`) + `
+   <p><b>เรียน</b> ${esc(s.headPos)}</p>
+   <p class="ind">ด้วย ${esc(p.dept)} ${esc(s.orgName)} มีความประสงค์จะ${v}${esc(p.title)} จำนวน ${p.items.length} รายการ เพื่อ${esc(p.reason.replace(/^\s*เพื่อ\s*/,''))} โดยใช้${esc(p.budgetSrc)}</p>
+   <p class="ind">เจ้าหน้าที่ได้ตรวจสอบแล้ว เห็นควร${v}โดยวิธีเฉพาะเจาะจง ตาม${ref} มาตรา 56 วรรคหนึ่ง (2) (ข) และ${reg} ข้อ 79 เนื่องจากมีวงเงินไม่เกิน ${int(c.m.max)} บาท ${c.m.egp?'':'ซึ่งไม่ต้องดำเนินการในระบบการจัดซื้อจัดจ้างภาครัฐด้วยอิเล็กทรอนิกส์ (e-GP)'}</p>
+   <p class="ind">ทั้งนี้ เจ้าหน้าที่ได้เจรจาตกลงราคากับ ${esc(p.vendor.name)} ซึ่งมีอาชีพ${p.type==='buy'?'ขาย':'รับจ้าง'}ดังกล่าว เสนอราคาเป็นเงิน ${money(c.total)} บาท (${bahtText(c.total)}) ${c.vat?'ซึ่งรวมภาษีมูลค่าเพิ่มแล้ว':''} เป็นราคาที่เหมาะสมและอยู่ในวงเงินงบประมาณ กำหนดส่งมอบ${due} รายละเอียดตามรายการแนบท้าย</p>
+   <p class="ind">จึงเรียนมาเพื่อโปรดพิจารณา หากเห็นชอบขอได้โปรด</p>
+   <p class="ind">1. อนุมัติให้${v}จาก ${esc(p.vendor.name)} เป็นเงิน ${money(c.total)} บาท</p>
+   <p class="ind">2. แต่งตั้ง${inspText(p,c)}</p>
+   ${approveBlock(p)}
+   <p style="page-break-before:always" class="tc">รายการแนบท้าย</p>${itemsTable(p,c)}`;
+  case 'result': return memo(no,addDays(p.date,1),`รายงานผลการพิจารณาและขออนุมัติสั่ง${v}${p.title}`) + `
+   <p><b>เรียน</b> ${esc(s.headPos)}</p>
+   <p class="ind">ตามที่ ${esc(s.headPos)} ได้เห็นชอบรายงานขอ${v}${esc(p.title)} โดยวิธีเฉพาะเจาะจง ตามบันทึกที่ ${esc(no)} ลงวันที่ ${thDate(p.date)} นั้น</p>
+   <p class="ind">เจ้าหน้าที่ได้เจรจาตกลงราคากับ ${esc(p.vendor.name)} ซึ่งมีอาชีพ${p.type==='buy'?'ขาย':'รับจ้าง'}ดังกล่าว ปรากฏว่าได้เสนอราคาเป็นเงินทั้งสิ้น ${money(c.total)} บาท (${bahtText(c.total)}) ${c.vat?'รวมภาษีมูลค่าเพิ่มแล้ว':''} ซึ่งเป็นราคาที่เหมาะสม และไม่สูงกว่าราคากลาง</p>
+   ${(p.quotes||[]).filter(q=>q.name).length?`<p class="ind">ทั้งนี้ ได้เปรียบเทียบราคากับผู้ประกอบการรายอื่นแล้ว ตามตารางเปรียบเทียบราคาแนบท้าย</p>`:''}
+   <p class="ind">จึงเรียนมาเพื่อโปรดพิจารณา หากเห็นชอบขอได้โปรดอนุมัติให้สั่ง${v}จากผู้เสนอราคารายดังกล่าว ตาม${reg} ข้อ 79 วรรคสอง</p>
+   ${approveBlock(p)}`;
+  case 'announce': return `<p class="c">${garuda(true)}</p><p class="tc">ประกาศ${esc(s.orgName)}</p><p class="tc">เรื่อง ประกาศผู้ได้รับการคัดเลือก ${v}${esc(p.title)} โดยวิธีเฉพาะเจาะจง</p><p class="c">----------------------------------------</p>
+   <p class="ind">ตามที่ ${esc(s.orgName)} ได้มีโครงการ${v}${esc(p.title)} โดยวิธีเฉพาะเจาะจง นั้น</p>
+   <p class="ind">${esc(p.title)} ผู้ได้รับการคัดเลือก ได้แก่ ${esc(p.vendor.name)} ${p.vendor.vat?'(ให้บริการ/ขายส่ง/ขายปลีก)':''} โดยเสนอราคาเป็นเงินทั้งสิ้น ${money(c.total)} บาท (${bahtText(c.total)}) ${c.vat?'รวมภาษีมูลค่าเพิ่มและ':'รวม'}ภาษีอื่น ค่าขนส่ง ค่าจดทะเบียน และค่าใช้จ่ายอื่น ๆ ทั้งปวง</p>
+   <p class="ind" style="margin-top:12pt">ประกาศ ณ วันที่ ${thDate(addDays(p.date,1))}</p>${signRight(s.headName,s.headPos,'ลงชื่อ')}`;
+  case 'committee': return `<p class="c">${garuda(true)}</p><p class="tc">คำสั่ง${esc(s.orgName)}</p><p class="tc">ที่ ........../${p.fy}</p><p class="tc">เรื่อง แต่งตั้งคณะกรรมการจัดทำร่างขอบเขตของงานหรือรายละเอียดคุณลักษณะเฉพาะ และกำหนดราคากลาง<br>${v}${esc(p.title)}</p><p class="c">----------------------------------------</p>
+   <p class="ind">ด้วย ${esc(s.orgName)} มีความประสงค์จะ${v}${esc(p.title)} วงเงินงบประมาณ ${money(c.total)} บาท (${bahtText(c.total)}) โดยวิธีประกาศเชิญชวนทั่วไป จึงแต่งตั้งคณะกรรมการ ดังต่อไปนี้</p>
+   ${p.inspectors.map((x,i)=>`<p class="ind">${i+1}. ${esc(x.name)} ตำแหน่ง ${esc(x.pos)} ${i===0?'ประธานกรรมการ':'กรรมการ'}</p>`).join('')}
+   <p class="ind">ให้คณะกรรมการมีหน้าที่จัดทำร่างขอบเขตของงานหรือรายละเอียดคุณลักษณะเฉพาะของพัสดุ และกำหนดราคากลาง ตาม${reg} ข้อ 21 และเสนอต่อหัวหน้าหน่วยงานของรัฐ</p>
+   <p class="ind">ทั้งนี้ ตั้งแต่บัดนี้เป็นต้นไป</p><p class="ind" style="margin-top:10pt">สั่ง ณ วันที่ ${thDate(p.date)}</p>${signRight(s.headName,s.headPos,'ลงชื่อ')}`;
+  case 'spec': return docTor({title:p.title,type:p.type,qty:p.items[0]?.qty,unit:p.items[0]?.unit,price:p.items[0]?.price,specs:p.specs,total:c.total,days:p.deliverDays}).html;
+  case 'order': { const on=p.contract?.no||`${p.no}/${p.fy}`; return `<p class="tc" style="font-size:18pt">ใบสั่ง${v}</p>
+   <table class="grid"><tr><td style="width:55%"><b>${obj}</b> ${esc(p.vendor.name)}<br>ที่อยู่ ${esc(p.vendor.addr||'-')}<br>เลขประจำตัวผู้เสียภาษี ${esc(p.vendor.taxId||'-')}</td>
+   <td><b>ใบสั่ง${v}เลขที่</b> ${esc(on)}<br><b>วันที่</b> ${thDate(p.orderDate||addDays(p.date,1))}<br><b>ส่วนราชการ</b> ${esc(s.orgName)}<br>${esc(s.address)} ${esc(s.phone)}</td></tr></table>
+   <p class="ind" style="margin-top:6pt">ตามที่ ${esc(p.vendor.name)} ได้เสนอราคาไว้ ซึ่งได้รับราคาและตกลง${v} ตามรายการดังต่อไปนี้</p>${itemsTable(p,c)}
+   <p class="b" style="margin-top:6pt">เงื่อนไขการ${v}</p>
+   <p>1. กำหนดส่งมอบ${due} ณ ${esc(s.orgName)}</p>
+   <p>2. ${p.type==='buy'?'ครบกำหนดส่งมอบผ่านพ้นไปแล้ว หากผู้ขายไม่ส่งมอบพัสดุ หรือส่งมอบไม่ครบ ผู้ขายต้องชำระค่าปรับเป็นรายวันในอัตราร้อยละ 0.20 ของราคาพัสดุที่ยังไม่ได้รับมอบ':'หากผู้รับจ้างส่งมอบงานล่าช้า ต้องชำระค่าปรับเป็นรายวันในอัตราร้อยละ 0.10 ของราคาค่าจ้าง แต่ไม่ต่ำกว่าวันละ 100 บาท'}</p>
+   <p>3. ${obj}ต้องรับประกันความชำรุดบกพร่องของ${p.type==='buy'?'พัสดุ':'งานจ้าง'}ที่เกิดขึ้นภายในระยะเวลาไม่น้อยกว่า ${p.type==='buy'?'1 ปี':'6 เดือน'} นับถัดจากวันที่ได้รับมอบ</p>
+   <p>4. ${obj}ต้องส่งใบแจ้งหนี้/ใบกำกับภาษีพร้อมการส่งมอบ ${c.wht?`ส่วนราชการจะหักภาษี ณ ที่จ่าย ร้อยละ ${S.settings.th.whtRate}`:''}${c.stamp?` · ผู้รับจ้างต้องติดอากรแสตมป์ ${int(c.stamp)} บาท`:''}</p>
+   <table class="lay" style="margin-top:10pt"><tr><td style="width:50%">${sign(s.headName,s.headPos,'ลงชื่อ')}<div class="c">ผู้สั่ง${v}</div></td><td>${sign(p.vendor.name,obj,'ลงชื่อ')}<div class="c">ผู้รับใบสั่ง${v} วันที่ ........................</div></td></tr></table>`; }
+  case 'compare': { const qs=[{name:p.vendor.name,price:c.total,win:true},...(p.quotes||[]).filter(q=>q.name).map(q=>({name:q.name,price:num(q.price)}))].sort((a,b)=>a.price-b.price);
+   return `<p class="tc">ตารางเปรียบเทียบราคา</p><p class="tc">${v}${esc(p.title)}</p>
+   <table class="grid" style="margin-top:8pt"><tr><th>ลำดับ</th><th>ผู้เสนอราคา</th><th>ราคาที่เสนอ (บาท)</th><th>ผลการพิจารณา</th></tr>${qs.map((q,i)=>`<tr><td class="c">${i+1}</td><td>${esc(q.name)}</td><td class="r">${money(q.price)}</td><td class="c">${q.win?'ได้รับการคัดเลือก':''}</td></tr>`).join('')}</table>
+   <p class="ind" style="margin-top:8pt">เหตุผลที่คัดเลือก : เสนอราคาต่ำสุด/เหมาะสม คุณสมบัติและรายละเอียดถูกต้องครบถ้วนตามที่กำหนด</p>${signRight(s.officerName,s.officerPos)}`; }
+  case 'inspect': { const d=p.inspectDate||''; return `<p class="tc" style="font-size:17pt">ใบตรวจรับพัสดุ</p>
+   <p class="r">เขียนที่ ${esc(s.orgName)}</p><p class="r">วันที่ ${thDate(d)}</p>
+   <p class="ind">ตามที่ ${esc(s.orgName)} ได้ตกลง${v}${esc(p.title)} กับ ${esc(p.vendor.name)} ตามใบสั่ง${v}/สัญญา เลขที่ ${esc(p.contract?.no||(p.no+'/'+p.fy))} ลงวันที่ ${thDate(p.orderDate||'')} เป็นจำนวนเงินทั้งสิ้น ${money(c.total)} บาท (${bahtText(c.total)})</p>
+   <p class="ind">บัดนี้ ${obj}ได้ส่งมอบ${p.type==='buy'?'พัสดุ':'งาน'} ${p.invoice?'ตามใบส่งของ/ใบแจ้งหนี้เลขที่ '+esc(p.invoice):''} เมื่อวันที่ ${thDate(d)} ${c.single?'ผู้ตรวจรับพัสดุ':'คณะกรรมการตรวจรับพัสดุ'}ได้ตรวจรับแล้ว ปรากฏว่า ${esc(p.inspectNote||'ถูกต้องครบถ้วนตามใบสั่ง/สัญญาทุกประการ')} จึงได้ลงชื่อไว้เป็นหลักฐาน ตาม${reg} ข้อ 175</p>
+   ${itemsTable(p,c)}
+   ${p.inspectors.map((x,i)=>sign(x.name,x.pos+' · '+(c.single?'ผู้ตรวจรับพัสดุ':i===0?'ประธานกรรมการ':'กรรมการ'))).join('')}
+   <p style="margin-top:12pt"><b>เรียน</b> ${esc(s.headPos)} &nbsp; เพื่อโปรดทราบผลการตรวจรับ</p>${signRight(s.officerName,s.officerPos)}`; }
+  case 'pay': return memo(no+'/1',p.inspectDate||p.date,`ขออนุมัติเบิกจ่ายเงินค่า${v}${p.title}`) + `
+   <p><b>เรียน</b> ${esc(s.headPos)}</p>
+   <p class="ind">ตามที่ ${esc(s.orgName)} ได้${v}${esc(p.title)} จาก ${esc(p.vendor.name)} เป็นเงิน ${money(c.total)} บาท และ${c.single?'ผู้ตรวจรับพัสดุ':'คณะกรรมการตรวจรับพัสดุ'}ได้ตรวจรับไว้ถูกต้องครบถ้วนแล้ว เมื่อวันที่ ${thDate(p.inspectDate)} นั้น</p>
+   <p class="ind">จึงขออนุมัติเบิกจ่ายเงินจาก${esc(p.budgetSrc)} ให้แก่ ${esc(p.vendor.name)} ดังนี้</p>
+   <table class="grid" style="width:80%;margin-left:2cm"><tr><td>จำนวนเงินตามใบแจ้งหนี้ (รวม VAT)</td><td class="r">${money(c.total)}</td></tr>
+   <tr><td>หัก ภาษีเงินได้ ณ ที่จ่าย ${c.wht?S.settings.th.whtRate+'% (ฐานก่อน VAT '+money(c.pre)+')':''}</td><td class="r">${money(c.wht)}</td></tr>
+   <tr><td class="b">คงจ่ายจริง</td><td class="r b">${money(c.net)}</td></tr><tr><td colspan="2" class="c">(${bahtText(c.net)})</td></tr></table>
+   <p class="ind" style="margin-top:6pt">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ</p>${approveBlock(p)}`;
+  case 'receipt': return `<p class="tc" style="font-size:17pt">ใบสำคัญรับเงิน</p><p class="r">ที่ ${esc(p.vendor.addr||'..................................')}</p><p class="r">วันที่ ${thDate(p.payDate||'')}</p>
+   <p class="ind">ข้าพเจ้า ${esc(p.vendor.name)} เลขประจำตัวประชาชน ${esc(p.vendor.taxId||'.............................')} ได้รับเงินจาก ${esc(s.orgName)} ดังรายการต่อไปนี้</p>
+   <table class="grid"><tr><th>รายการ</th><th style="width:25%">จำนวนเงิน</th></tr><tr><td>ค่า${v}${esc(p.title)}</td><td class="r">${money(c.total)}</td></tr><tr><td class="r b">รวมเงิน</td><td class="r b">${money(c.total)}</td></tr><tr><td colspan="2" class="c">(${bahtText(c.total)})</td></tr></table>
+   ${signRight(p.vendor.name,'ผู้รับเงิน')}${signRight(s.officerName,s.officerPos,'ผู้จ่ายเงิน')}`;
+  }
+  return '';
+}
+function docTor(t){
+  const s=S.settings, v=t.type==='buy'?'ซื้อ':'จ้าง', total=t.total ?? num(t.qty)*num(t.price);
+  return {key:'tor',title:'TOR '+t.title,html:`<p class="tc">รายละเอียดคุณลักษณะเฉพาะ / ขอบเขตของงาน (TOR)</p><p class="tc">${v}${esc(t.title)}</p><p class="tc">${esc(s.orgName)}</p><p class="c">----------------------------------------</p>
+   <p class="b">1. ความเป็นมา</p><p class="ind">${esc(s.orgName)} มีความจำเป็นต้อง${v}${esc(t.title)} เพื่อใช้ในการปฏิบัติงานและให้บริการประชาชนอย่างมีประสิทธิภาพ</p>
+   <p class="b">2. วัตถุประสงค์</p><p class="ind">เพื่อให้ได้${t.type==='buy'?'พัสดุ':'งานจ้าง'}ที่มีคุณภาพ ตรงตามความต้องการ และเกิดประโยชน์สูงสุดต่อทางราชการ</p>
+   <p class="b">3. คุณสมบัติของผู้เสนอราคา</p>
+   <p class="ind">3.1 มีความสามารถตามกฎหมาย และไม่เป็นบุคคลล้มละลาย</p><p class="ind">3.2 ไม่อยู่ระหว่างเลิกกิจการ และไม่เป็นบุคคลซึ่งถูกระบุชื่อไว้ในบัญชีรายชื่อผู้ทิ้งงาน</p><p class="ind">3.3 มีคุณสมบัติและไม่มีลักษณะต้องห้ามตามที่คณะกรรมการนโยบายการจัดซื้อจัดจ้างและการบริหารพัสดุภาครัฐกำหนด</p><p class="ind">3.4 ไม่เป็นผู้มีผลประโยชน์ร่วมกันกับผู้ยื่นข้อเสนอรายอื่น ณ วันยื่นข้อเสนอ</p>
+   <p class="b">4. รายละเอียดคุณลักษณะเฉพาะ / ขอบเขตงาน</p>
+   ${(t.specs||[]).filter(x=>String(x).trim()).map((x,i)=>`<p class="ind">4.${i+1} ${esc(x)}</p>`).join('')}
+   <p class="b">5. จำนวนและวงเงินงบประมาณ</p><p class="ind">จำนวน ${int(t.qty||1)} ${esc(t.unit||'')} วงเงินงบประมาณ ${money(total)} บาท (${bahtText(total)}) รวมภาษีมูลค่าเพิ่มและค่าใช้จ่ายอื่นทั้งปวง</p>
+   <p class="b">6. ระยะเวลาส่งมอบ</p><p class="ind">ภายใน ${int(t.days||30)} วัน นับถัดจากวันลงนามในสัญญา/ใบสั่ง${v}</p>
+   <p class="b">7. หลักเกณฑ์การพิจารณา</p><p class="ind">ใช้เกณฑ์ราคา</p>
+   <p class="b">8. การรับประกันและค่าปรับ</p><p class="ind">ผู้${t.type==='buy'?'ขาย':'รับจ้าง'}ต้องรับประกันความชำรุดบกพร่องตามที่กำหนด หากส่งมอบล่าช้าจะต้องชำระค่าปรับตามอัตราที่ระเบียบกำหนด</p>
+   <table class="lay" style="margin-top:14pt"><tr><td style="width:50%">${sign('','ผู้กำหนดรายละเอียด')}</td><td>${sign('','ผู้เห็นชอบ')}</td></tr></table>`};
+}
+function procDocs(p){ return docKeys(p).map(k=>({key:k,title:DOC_NAMES[k],html:(p.docEdits&&p.docEdits[k])||DOC(k,p)})); }
+function openProcDocs(id,focus){ const p=getP(id); closeModal(); const docs=procDocs(p); openDocs(docs,id,`${p.no}-${p.fy}_${p.title}`, Math.max(0,docs.findIndex(d=>d.key===focus))); }
+
+/* ---- เอกสารรายงาน ---- */
+function rptHead(t,sub=''){ const s=S.settings; return `<p class="tc">${t}</p><p class="tc">${esc(s.orgName)} ${esc(s.address)}</p>${sub?`<p class="c">${sub}</p>`:''}`; }
+function docSor1(m){
+  const ps=S.procs.filter(p=>p.date.slice(0,7)===m).sort((a,b)=>a.no-b.no), mt=TH_MONTHS[+m.slice(5)-1]+' '+(+m.slice(0,4)+543);
+  return {key:'sor1',title:'สขร.1 '+mt,landscape:true,html:`<p class="r">แบบ สขร.1</p>${rptHead('สรุปผลการดำเนินการจัดซื้อจัดจ้างในรอบเดือน '+mt)}
+  <table class="grid" style="font-size:11.5pt"><tr><th>ลำดับ</th><th>งานที่จัดซื้อหรือจัดจ้าง</th><th>วงเงินที่จะซื้อหรือจ้าง</th><th>ราคากลาง</th><th>วิธีซื้อหรือจ้าง</th><th>รายชื่อผู้เสนอราคาและราคาที่เสนอ</th><th>ผู้ได้รับการคัดเลือกและราคาที่ตกลงซื้อหรือจ้าง</th><th>เหตุผลที่คัดเลือกโดยสังเขป</th><th>เลขที่และวันที่ของสัญญาหรือข้อตกลง</th></tr>
+  ${ps.length?ps.map((p,i)=>{const c=calc(p);const qs=[{name:p.vendor.name,price:c.total},...(p.quotes||[]).filter(q=>q.name)];return `<tr><td class="c">${i+1}</td><td>${vb(p)}${esc(p.title)}</td><td class="r">${money(c.total)}</td><td class="r">${money(c.total)}</td><td class="c">${c.m.key==='ebid'?'e-bidding':'เฉพาะเจาะจง'}</td><td>${qs.map(q=>esc(q.name)+'<br>'+money(q.price)).join('<br>')}</td><td>${esc(p.vendor.name)}<br>${money(c.total)}</td><td>${c.m.key==='ebid'?'ราคาต่ำสุด':'เป็นผู้มีอาชีพ'+(p.type==='buy'?'ขาย':'รับจ้าง')+'และเสนอราคาเหมาะสม'}</td><td>${esc(p.contract?.no||p.no+'/'+p.fy)}<br>${thShort(p.orderDate||p.date)}</td></tr>`;}).join(''):`<tr><td colspan="9" class="c">- ไม่มีการจัดซื้อจัดจ้างในเดือนนี้ -</td></tr>`}</table>
+  ${signRight(S.settings.officerName,S.settings.officerPos)}`};
+}
+function docRegister(){
+  const ps=procsFY().slice().reverse();
+  return {key:'reg',title:'ทะเบียนคุม',landscape:true,html:`${rptHead('ทะเบียนคุมการจัดซื้อจัดจ้าง ปีงบประมาณ '+S.viewFY)}<table class="grid" style="font-size:11.5pt"><tr><th>เลขที่</th><th>วันที่</th><th>รายการ</th><th>ผู้ขาย/ผู้รับจ้าง</th><th>วิธี</th><th>วงเงิน</th><th>e-GP</th><th>สัญญา</th><th>ตรวจรับ</th><th>สถานะ</th></tr>
+  ${ps.map(p=>{const c=calc(p);return `<tr><td class="c">${p.no}</td><td>${thShort(p.date)}</td><td>${esc(p.title)}</td><td>${esc(p.vendor?.name)}</td><td>${c.m.name}</td><td class="r">${money(c.total)}</td><td>${esc(p.egpNo||'-')}</td><td>${esc(p.contract?.no||'-')}</td><td>${thShort(p.inspectDate)}</td><td>${STATUS[p.status][0]}</td></tr>`;}).join('')}
+  <tr><td colspan="5" class="r b">รวม</td><td class="r b">${money(ps.reduce((a,p)=>a+calc(p).total,0))}</td><td colspan="4"></td></tr></table>`};
+}
+function docAnnual(){
+  const ps=procsFY(), cs=ps.map(calc), tot=cs.reduce((a,c)=>a+c.total,0), [,end]=fyRange(S.viewFY);
+  return {key:'annual',title:'รายงานประจำปี',html:`${rptHead('รายงานสรุปผลการจัดซื้อจัดจ้าง ประจำปีงบประมาณ '+S.viewFY)}
+  <p class="b">1. ภาพรวม</p><table class="grid"><tr><td>จำนวนรายการจัดซื้อจัดจ้าง</td><td class="r">${ps.length} รายการ</td></tr><tr><td>มูลค่ารวม (รวม VAT)</td><td class="r">${money(tot)} บาท</td></tr>${num(S.settings.budget)?`<tr><td>งบประมาณ / ใช้ไป</td><td class="r">${money(S.settings.budget)} / ${Math.round(tot/num(S.settings.budget)*100)}%</td></tr>`:''}<tr><td>ภาษีหัก ณ ที่จ่ายรวม</td><td class="r">${money(cs.reduce((a,c)=>a+c.wht,0))} บาท</td></tr></table>
+  <p class="b" style="margin-top:8pt">2. จำแนกตามวิธีการจัดซื้อจัดจ้าง</p><table class="grid"><tr><th>วิธี</th><th>จำนวน</th><th>มูลค่า (บาท)</th></tr>${tiers().map(t=>{const sel=cs.filter(c=>c.m.key===t.key);return `<tr><td>${t.name} (${t.range})</td><td class="c">${sel.length}</td><td class="r">${money(sel.reduce((a,c)=>a+c.total,0))}</td></tr>`;}).join('')}</table>
+  <p class="b" style="margin-top:8pt">3. จำแนกตามสถานะ</p><table class="grid"><tr><th>สถานะ</th><th>จำนวน</th></tr>${STATUS_ORDER.map(k=>`<tr><td>${STATUS[k][0]}</td><td class="c">${ps.filter(p=>p.status===k).length}</td></tr>`).join('')}</table>
+  <p class="b" style="margin-top:8pt">4. ทรัพย์สิน</p><table class="grid"><tr><td>ครุภัณฑ์ (รายการ / ราคาทุน)</td><td class="r">${S.assets.length} / ${money(S.assets.reduce((a,x)=>a+num(x.cost),0))}</td></tr><tr><td>ค่าเสื่อมราคาปีงบประมาณ ${S.viewFY}</td><td class="r">${money(S.assets.reduce((a,x)=>a+depFY(x,S.viewFY),0))}</td></tr><tr><td>มูลค่าสุทธิ ณ ${thDate(end)}</td><td class="r">${money(S.assets.reduce((a,x)=>a+num(x.cost)-depAt(x,end),0))}</td></tr><tr><td>วัสดุคงเหลือ (รายการ / มูลค่า)</td><td class="r">${S.stock.length} / ${money(S.stock.reduce((a,x)=>a+num(x.qty)*num(x.price),0))}</td></tr></table>
+  <p class="ind" style="margin-top:8pt">ความพร้อมรับการตรวจสอบ ร้อยละ ${auditScore()}</p>${signRight(S.settings.officerName,S.settings.officerPos)}${signRight(S.settings.chiefName,S.settings.chiefPos)}`};
+}
+function docAssetReg(){
+  const fy=S.viewFY, [,end]=fyRange(fy);
+  return {key:'assets',title:'ทะเบียนครุภัณฑ์',landscape:true,html:`${rptHead('ทะเบียนครุภัณฑ์และค่าเสื่อมราคา ปีงบประมาณ '+fy,'ณ วันที่ '+thDate(end))}<table class="grid" style="font-size:11.5pt"><tr><th>รหัส</th><th>รายการ</th><th>หมวด</th><th>วันที่ได้มา</th><th>ราคาทุน</th><th>อายุ (ปี)</th><th>ค่าเสื่อมปีนี้</th><th>ค่าเสื่อมสะสม</th><th>มูลค่าสุทธิ</th><th>สถานที่</th><th>สถานะ</th></tr>
+  ${S.assets.map(a=>`<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${esc(a.cat)}</td><td>${thShort(a.date)}</td><td class="r">${money(a.cost)}</td><td class="c">${a.life}</td><td class="r">${money(depFY(a,fy))}</td><td class="r">${money(depAt(a,end))}</td><td class="r">${money(num(a.cost)-depAt(a,end))}</td><td>${esc(a.location||'')}</td><td>${esc(a.status||'')}</td></tr>`).join('')}
+  <tr><td colspan="4" class="r b">รวม</td><td class="r b">${money(S.assets.reduce((x,a)=>x+num(a.cost),0))}</td><td></td><td class="r b">${money(S.assets.reduce((x,a)=>x+depFY(a,fy),0))}</td><td class="r b">${money(S.assets.reduce((x,a)=>x+depAt(a,end),0))}</td><td class="r b">${money(S.assets.reduce((x,a)=>x+num(a.cost)-depAt(a,end),0))}</td><td colspan="2"></td></tr></table>`};
+}
+function docStockCard(id){
+  const s=S.stock.find(x=>x.id===id), tx=S.stockTx.filter(t=>t.sid===id).sort((a,b)=>a.date.localeCompare(b.date)); let bal=0;
+  return {key:'card',title:'บัญชีวัสดุ '+s.name,html:`<p class="tc">บัญชีวัสดุ</p><p class="c">${esc(S.settings.orgName)}</p>
+  <table class="lay"><tr><td>ประเภท ${esc(s.cat)}</td><td>รหัส ${esc(s.code)}</td></tr><tr><td>ชื่อหรือชนิดวัสดุ ${esc(s.name)}</td><td>หน่วยที่นับ ${esc(s.unit)} · จำนวนอย่างต่ำ ${int(s.min)}</td></tr></table>
+  <table class="grid" style="margin-top:6pt"><tr><th>วัน เดือน ปี</th><th>รับจาก/จ่ายให้</th><th>ราคาต่อหน่วย</th><th>รับ</th><th>จ่าย</th><th>คงเหลือ</th></tr>
+  ${tx.map(t=>{bal+=t.type==='in'?t.qty:-t.qty;return `<tr><td>${thShort(t.date)}</td><td>${esc(t.note||'')}</td><td class="r">${money(t.price)}</td><td class="c">${t.type==='in'?int(t.qty):''}</td><td class="c">${t.type==='out'?int(t.qty):''}</td><td class="c">${int(bal)}</td></tr>`;}).join('')||'<tr><td colspan="6" class="c">-</td></tr>'}</table>`};
+}
+function docStockSummary(){
+  return {key:'stocksum',title:'วัสดุคงเหลือ',html:`${rptHead('รายงานวัสดุคงเหลือ','ณ วันที่ '+thDate(today()))}<table class="grid"><tr><th>รหัส</th><th>รายการ</th><th>หมวด</th><th>คงเหลือ</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>มูลค่า</th></tr>
+  ${S.stock.map(s=>`<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td><td>${esc(s.cat)}</td><td class="c">${int(s.qty)}</td><td class="c">${esc(s.unit)}</td><td class="r">${money(s.price)}</td><td class="r">${money(num(s.qty)*num(s.price))}</td></tr>`).join('')}
+  <tr><td colspan="6" class="r b">รวม</td><td class="r b">${money(S.stock.reduce((a,s)=>a+num(s.qty)*num(s.price),0))}</td></tr></table>${signRight(S.settings.officerName,S.settings.officerPos)}`};
+}
+function docGuarReg(){
+  const ps=procsFY().filter(p=>num(p.contract?.guarAmt)>0||calc(p).guar);
+  return {key:'guar',title:'ทะเบียนหลักประกัน',landscape:true,html:`${rptHead('ทะเบียนคุมหลักประกันสัญญา ปีงบประมาณ '+S.viewFY)}<table class="grid"><tr><th>ลำดับ</th><th>สัญญาเลขที่</th><th>คู่สัญญา</th><th>รายการ</th><th>วงเงินสัญญา</th><th>ประเภทหลักประกัน</th><th>เลขที่</th><th>จำนวนเงิน</th><th>กำหนดคืน</th><th>วันที่คืน</th></tr>
+  ${ps.map((p,i)=>{const k=p.contract||{};return `<tr><td class="c">${i+1}</td><td>${esc(k.no||'')}</td><td>${esc(p.vendor?.name)}</td><td>${esc(p.title)}</td><td class="r">${money(calc(p).total)}</td><td>${esc(k.guarType||'')}</td><td>${esc(k.guarNo||'')}</td><td class="r">${money(k.guarAmt)}</td><td>${thShort(k.guarReturn)}</td><td>${k.returned?'คืนแล้ว':''}</td></tr>`;}).join('')||'<tr><td colspan="10" class="c">-</td></tr>'}</table>`};
+}
+function docAuditReport(){
+  const ps=procsFY();
+  return {key:'audit',title:'รายงานความพร้อม',html:`${rptHead('รายงานผลการตรวจสอบความครบถ้วนของเอกสารการจัดซื้อจัดจ้าง ปีงบประมาณ '+S.viewFY,'ความพร้อมรวม ร้อยละ '+auditScore())}
+  <p class="b">ระดับหน่วยงาน</p><table class="grid">${orgAudit().map(x=>`<tr><td style="width:8%" class="c">${x[3]?'✓':'✗'}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</table>
+  <p class="b" style="margin-top:8pt">รายรายการ</p><table class="grid" style="font-size:11.5pt"><tr><th>เลขที่</th><th>รายการ</th><th>ผลการตรวจ</th></tr>${ps.map(p=>`<tr><td class="c">${p.no}</td><td>${esc(p.title)}</td><td>${procAudit(p).map(r=>(r[1]?'✓ ':'✗ ')+r[0]).join(', ')}</td></tr>`).join('')}</table>${signRight(S.settings.officerName,S.settings.officerPos)}`};
+}
+
+/* ===================== ตัวแสดงเอกสาร ===================== */
+let V=null;
+function openDocs(docs,procId,fname,start=0){
+  V={docs,procId,fname:fname||'เอกสาร',i:start};
+  $('#viewer').innerHTML=`<div class="vbar"><b id="vTitle"></b>
+   <button class="btn" onclick="uploadGaruda()">🦅 ตราครุฑ</button>
+   ${procId?`<button class="btn" onclick="resetDoc()" title="สร้างจากข้อมูลใหม่">↺ คืนค่าเดิม</button><button class="btn" onclick="saveDocEdit()">💾 บันทึกการแก้ไข</button>`:''}
+   <button class="btn" onclick="printDocs(false)">🖨️ พิมพ์</button>${docs.length>1?`<button class="btn" onclick="printDocs(true)">🖨️ พิมพ์ทั้งหมด</button>`:''}
+   <button class="btn warn" onclick="wordDocs(false)">⬇️ Word</button>${docs.length>1?`<button class="btn pri" onclick="wordDocs(true)">⬇️ Word ทั้งชุด</button>`:''}
+   <button class="btn" onclick="closeViewer()">✕ ปิด</button></div>
+   <div class="vnote">✏️ คลิกที่เอกสารเพื่อแก้ไขข้อความได้โดยตรง${procId?' แล้วกด "บันทึกการแก้ไข"':''}</div>
+   <div class="vwrap">${docs.length>1?`<div class="vtabs">${docs.map((d,i)=>`<button id="vt${i}" onclick="showDoc(${i})"><span class="n">${i+1}</span>${esc(d.title)}</button>`).join('')}</div>`:''}<div class="vpaper" id="vPaper"></div></div>`;
+  $('#viewer').classList.remove('hidden'); document.body.style.overflow='hidden'; showDoc(start);
+}
+function digits(h){ return S.settings.thaiDigits ? h.replace(/>([^<]*)</g,(m,t)=>'>'+t.replace(/&#?\w+;|[0-9]/g,x=>x.length>1?x:'๐๑๒๓๔๕๖๗๘๙'[x])+'<') : h; }
+function refreshGaruda(h){ return h.replace(/<img class="gar( big)?" src="[^"]*">|<span class="gph( big)?">ตราครุฑ<\/span>/g,(m,a,b)=>garuda(!!(a||b))); }
+function curHtml(i){ return refreshGaruda(V.docs[i].html); }
+function showDoc(i){
+  syncEdit(); V.i=i; const d=V.docs[i];
+  $('#vTitle').textContent=`${i+1}/${V.docs.length} · ${d.title}`;
+  document.querySelectorAll('.vtabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  $('#vPaper').innerHTML=`<div class="paper" contenteditable="true" spellcheck="false" oninput="this.dataset.dirty='1'" style="${d.landscape?'width:297mm;min-height:210mm;padding:15mm':''}">${digits(curHtml(i))}</div>`;
+  $('#vPaper').scrollTop=0;
+}
+function syncEdit(){ if(!V) return; const el=document.querySelector('#vPaper .paper'); if(el && el.dataset.dirty==='1'){ V.docs[V.i].html=el.innerHTML; V.docs[V.i].edited=true; el.dataset.dirty=''; } }
+function saveDocEdit(){ syncEdit(); const p=getP(V.procId); p.docEdits=p.docEdits||{}; V.docs.forEach(d=>{ if(d.edited) p.docEdits[d.key]=d.html.replace(/<img class="gar( big)?" src="[^"]*">/g,(m,b)=>`<span class="gph${b||''}">ตราครุฑ</span>`); }); log(p,'แก้ไขข้อความเอกสาร'); save(); toast('บันทึกการแก้ไขเอกสารแล้ว'); }
+function resetDoc(){ const p=getP(V.procId), d=V.docs[V.i]; if(!confirm('คืนค่าเอกสารนี้ให้สร้างจากข้อมูลใหม่? (ข้อความที่แก้ไขเองจะหายไป)')) return; delete p.docEdits[d.key]; save(); d.html=DOC(d.key,p); const el=document.querySelector('#vPaper .paper'); if(el) el.innerHTML=digits(curHtml(V.i)); toast('คืนค่าแล้ว'); }
+function closeViewer(){ $('#viewer').classList.add('hidden'); $('#viewer').innerHTML=''; document.body.style.overflow=''; V=null; }
+function pick(all){ syncEdit(); return all?V.docs.map((d,i)=>({...d,html:curHtml(i)})):[{...V.docs[V.i],html:curHtml(V.i)}]; }
+function printDocs(all){
+  const docs=pick(all), css=$('#docCss').textContent;
+  const fr=document.createElement('iframe'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
+  const land=docs.length===1&&docs[0].landscape;
+  fr.contentDocument.open(); fr.contentDocument.write(`<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet"><style>${css} @page{size:A4 ${land?'landscape':'portrait'};margin:0} body{margin:0} .paper{box-shadow:none;margin:0;page-break-after:always;max-width:none} .paper:last-child{page-break-after:auto}</style></head><body>${docs.map(d=>`<div class="paper" style="${d.landscape?'width:297mm;min-height:210mm;padding:15mm':''}">${digits(d.html)}</div>`).join('')}</body></html>`); fr.contentDocument.close();
+  setTimeout(()=>{ fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(()=>fr.remove(),1500); },700);
+}
+function wordDocs(all){
+  const docs=pick(all), land=docs.some(d=>d.landscape)&&docs.length===1;
+  const css=`body{font-family:'TH SarabunPSK','TH Sarabun New';font-size:16pt;line-height:1.15} p{margin:0 0 2pt} .ind{text-indent:2.5cm} table{border-collapse:collapse;width:100%} table.grid td,table.grid th{border:1px solid #000;padding:1pt 4pt;vertical-align:top;font-size:15pt} table.grid th{background:#efefef} table.lay td{border:none;vertical-align:top} .c{text-align:center}.r{text-align:right}.b{font-weight:bold} .mt{font-size:29pt;font-weight:bold;text-align:center} .tc{text-align:center;font-weight:bold;font-size:18pt} .gar{height:1.5cm;width:auto}.gar.big{height:3cm} .gph{border:1px dashed #999;color:#999;font-size:10pt} .dl{border-bottom:1px dotted #000} .sg{text-align:center;margin-top:12pt} hr{border:none;border-top:1px solid #000}`;
+  const body=docs.map(d=>digits(d.html).replace(/<img class="gar( big)?" src="[^"]*">/g,(m,b)=>`<img class="gar${b||''}" src="${S.settings.garuda}" ${b?'width="100" height="113"':'width="57" height="57"'}>`)).join('<br clear="all" style="page-break-before:always">');
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(V.fname)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page WordSection1{size:${land?'29.7cm 21cm;mso-page-orientation:landscape':'21cm 29.7cm'};margin:2cm 2cm 2cm ${land?'2cm':'3cm'}}div.WordSection1{page:WordSection1}${css}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+  download(`${V.fname}${all?'':'_'+V.docs[V.i].title}.doc`.replace(/[\\/:*?"<>|]/g,'-'),'\ufeff'+html,'application/msword');
+  toast('ดาวน์โหลดไฟล์ Word แล้ว — แนะนำติดตั้งฟอนต์ TH SarabunPSK');
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(V) closeViewer(); else closeModal(); } });
+
+/* ===================== ข้อมูลตัวอย่าง ===================== */
+function loadSample(){
+  if(S.procs.length && !confirm('เพิ่มข้อมูลตัวอย่างเข้าไปในข้อมูลปัจจุบัน?')) return;
+  const s=S.settings; const fy=fyOf(today()); const [start]=fyRange(fy);
+  if(!s.people.length) s.people=[{name:'นายอับดุลเลาะ ตัวอย่าง',pos:'นักวิชาการศึกษา'},{name:'นางสาวฟาตีเมาะ ตัวอย่าง',pos:'นักจัดการงานทั่วไป'},{name:'นายสมชาย ตัวอย่าง',pos:'นายช่างโยธา'},{name:'นางสาวนูรีดา ตัวอย่าง',pos:'เจ้าพนักงานธุรการ'}];
+  if(!s.officerName){ s.officerName='นางสาวซูไฮลา ตัวอย่าง'; s.chiefName='นางรอฮานี ตัวอย่าง'; s.clerkName='นายมะรอนิง ตัวอย่าง'; s.headName='นายอิสมาแอ ตัวอย่าง'; }
+  if(!num(s.budget)) s.budget=1500000;
+  const P=s.people, d=n=>addDays(start,n);
+  const mk=(o)=>{ const p=Object.assign(blankProc(),o); p.fy=fyOf(p.date); p.no=Math.max(0,...S.procs.filter(x=>x.fy===p.fy).map(x=>x.no))+1; log(p,'สร้างรายการ (ข้อมูลตัวอย่าง)'); S.procs.push(p); return p; };
+  const ins1=[P[0]], ins3=[P[0],P[1],P[2]];
+  mk({title:'วัสดุสำนักงาน',dept:'สำนักปลัดเทศบาล',reason:'ใช้ในการปฏิบัติงานของสำนักงานเทศบาล',date:d(20),items:[{name:'กระดาษถ่ายเอกสาร A4 80 แกรม',qty:20,unit:'รีม',price:120},{name:'แฟ้มเอกสาร',qty:30,unit:'แฟ้ม',price:45}],vendor:{name:'ร้านศรีสาครเครื่องเขียน',taxId:'',addr:'ต.ศรีสาคร อ.ศรีสาคร จ.นราธิวาส',vat:false,company:false},inspectors:ins1,status:'paid',orderDate:d(21),inspectDate:d(25),payDate:d(30)});
+  mk({title:'จ้างซ่อมแซมบำรุงรักษารถยนต์ส่วนกลาง',type:'hire',dept:'สำนักปลัดเทศบาล',reason:'รถยนต์ส่วนกลางชำรุด ใช้งานไม่ได้',date:d(35),items:[{name:'ซ่อมระบบเบรกและเปลี่ยนยางรถยนต์ กข 1234',qty:1,unit:'งาน',price:18500}],vendor:{name:'อู่ช่างมานพการช่าง',taxId:'3960100000000',addr:'อ.ศรีสาคร',vat:false,company:false},inspectors:ins1,status:'inspected',orderDate:d(36),inspectDate:d(42),egpNo:'68019000001'});
+  mk({title:'เครื่องคอมพิวเตอร์และเครื่องพิมพ์',dept:'กองคลัง',reason:'ทดแทนเครื่องเดิมที่ชำรุดและหมดอายุการใช้งาน',date:d(50),items:[{name:'เครื่องคอมพิวเตอร์สำหรับงานสำนักงาน',qty:2,unit:'เครื่อง',price:17000},{name:'เครื่องพิมพ์เลเซอร์/LED ขาวดำ',qty:1,unit:'เครื่อง',price:3300}],vendor:{name:'บริษัท นราคอมพิวเตอร์ จำกัด',taxId:'0965560000000',addr:'อ.เมือง จ.นราธิวาส',vat:true,company:true},inspectors:ins1,status:'ordered',orderDate:d(52),egpNo:'68019000002',quotes:[{name:'หจก.ตากใบไอที',price:38900}]});
+  mk({title:'เครื่องปรับอากาศ ห้องประชุมสภาเทศบาล',dept:'สำนักปลัดเทศบาล',reason:'ห้องประชุมไม่มีเครื่องปรับอากาศเพียงพอ',date:d(60),items:[{name:'เครื่องปรับอากาศ แบบแขวน ขนาด 18,000 บีทียู',qty:4,unit:'เครื่อง',price:28000}],vendor:{name:'บริษัท ใต้แอร์เซอร์วิส จำกัด',taxId:'0965561111111',addr:'อ.เมือง จ.นราธิวาส',vat:true,company:true},inspectors:ins3,status:'approved'});
+  mk({title:'จ้างเหมาเก็บขนขยะมูลฝอย',type:'hire',dept:'กองสาธารณสุขและสิ่งแวดล้อม',reason:'รักษาความสะอาดในเขตเทศบาล',date:d(10),items:[{name:'จ้างเหมาเก็บขนขยะมูลฝอย (ต.ค.–ก.ย.)',qty:12,unit:'เดือน',price:45000}],vendor:{name:'หจก.ศรีสาครพัฒนา',taxId:'0963550000000',addr:'อ.ศรีสาคร',vat:true,company:true},inspectors:ins3,status:'ordered',orderDate:d(15),contract:{no:'1/'+fy,date:d(15),end:d(364)}});
+  mk({title:'น้ำมันเชื้อเพลิงรถบรรทุกขยะ',dept:'กองสาธารณสุขและสิ่งแวดล้อม',reason:'ใช้กับรถบรรทุกขยะ',date:d(40),items:[{name:'น้ำมันดีเซล',qty:140,unit:'ลิตร',price:32}],vendor:{name:'สถานีบริการน้ำมันศรีสาคร',taxId:'',addr:'อ.ศรีสาคร',vat:true,company:true},inspectors:ins1,status:'paid',orderDate:d(40),inspectDate:d(40),payDate:d(45)});
+  if(!S.assets.length) S.assets.push({id:uid(),code:'416-'+String(fy-3).slice(2)+'-0001',name:'เครื่องคอมพิวเตอร์ (เดิม)',cat:'ครุภัณฑ์คอมพิวเตอร์',date:addDays(start,-900),cost:22000,life:3,location:'กองคลัง',status:'ชำรุด'},{id:uid(),code:'401-'+String(fy-2).slice(2)+'-0001',name:'รถบรรทุกขยะ แบบอัดท้าย',cat:'ครุภัณฑ์ยานพาหนะและขนส่ง',date:addDays(start,-500),cost:2400000,life:8,location:'กองสาธารณสุขฯ',status:'ใช้งาน'});
+  if(!S.stock.length){ [['ว.001','กระดาษถ่ายเอกสาร A4 80 แกรม','วัสดุสำนักงาน','รีม',8,10,120],['ว.002','หมึกพิมพ์เลเซอร์','วัสดุคอมพิวเตอร์','กล่อง',4,2,1450],['ว.003','หลอดไฟ LED 18W','วัสดุไฟฟ้าและวิทยุ','หลอด',0,5,85]].forEach(r=>{const st={id:uid(),code:r[0],name:r[1],cat:r[2],unit:r[3],qty:r[4],min:r[5],price:r[6]}; S.stock.push(st); S.stockTx.push({id:uid(),date:start,sid:st.id,type:'in',qty:r[4]||1,price:r[6],note:'ยอดยกมา'}); if(!r[4]) S.stockTx.push({id:uid(),date:addDays(start,20),sid:st.id,type:'out',qty:1,price:r[6],note:'กองช่าง'}); }); }
+  S.viewFY=fy; save(); render(); toast('โหลดข้อมูลตัวอย่างแล้ว');
+}
+
+render();
+</script>
+</body>
+</html>
