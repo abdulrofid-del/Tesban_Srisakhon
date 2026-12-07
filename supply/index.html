@@ -1302,14 +1302,13 @@ const TW=cm=>Math.round(cm*567);   // เซนติเมตร → twip
 const W_NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 // ขนาดกระดาษ A4 และขอบกระดาษ: แนวตั้ง บน 1.5 ซ้าย 3 ขวา 2 ล่าง 2 ซม. (ระเบียบงานสารบรรณ)
 const PAGE_SET={port:{w:11906,h:16838,top:TW(1.5),left:TW(3),right:TW(2),bottom:TW(2)}, land:{w:16838,h:11906,top:TW(2),left:TW(2),right:TW(1.5),bottom:TW(1.5)}};
-// ใส่จุดตัดคำที่มองไม่เห็น (U+200B) ระหว่างคำภาษาไทย เพื่อให้ตัดบรรทัดถูกต้องแม้ Word ไม่ได้เปิดการตัดคำภาษาไทย
-const TH_SEG=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter('th',{granularity:'word'}):null;
-function thBreak(t){ if(!TH_SEG||!/[\u0E00-\u0E7F]/.test(t)) return t; let out='', prev=''; for(const {segment} of TH_SEG.segment(t)){ if(/[\u0E00-\u0E7F]$/.test(prev) && /^[\u0E00-\u0E7F]/.test(segment)) out+='\u200B'; out+=segment; prev=segment; } return out; }
 function docxBuild(docs){
   let PW=0, imgId=0, hasImg=false; const S2=S.settings;
   const rPr=f=>{ let x=''; if(f.b) x+='<w:b/><w:bCs/>'; if(f.color) x+=`<w:color w:val="${f.color}"/>`; if(f.sz) x+=`<w:sz w:val="${Math.round(f.sz*2)}"/><w:szCs w:val="${Math.round(f.sz*2)}"/>`; if(f.u) x+=`<w:u w:val="${f.u}"/>`; if(f.th) x+='<w:cs/><w:lang w:val="th-TH" w:bidi="th-TH"/>'; return x?`<w:rPr>${x}</w:rPr>`:''; };
   // ข้อความภาษาไทยต้องกำหนดเป็น complex script (w:cs) และภาษาไทย เพื่อให้ Word ตัดคำภาษาไทยได้ถูกต้อง
-  const run=(t,f={})=>t?`<w:r>${rPr({...f,th:/[\u0E00-\u0E7F]/.test(t)})}<w:t xml:space="preserve">${xe(thBreak(t))}</w:t></w:r>`:'';
+  const run1=(t,f={})=>t?`<w:r>${rPr({...f,th:/[\u0E00-\u0E7F]/.test(t)})}<w:t xml:space="preserve">${xe(t)}</w:t></w:r>`:'';
+  // ช่องสี่เหลี่ยม ☐ ไม่มีในฟอนต์ TH SarabunPSK → ใช้สัญลักษณ์ช่องเลือกของ Word (Wingdings 2)
+  const run=(t,f={})=>t?t.split('☐').map((x,i)=>(i?`<w:r>${rPr(f)}<w:sym w:font="Wingdings 2" w:char="F0A3"/></w:r>`:'')+run1(x,f)).join(''):'';
   const drawing=hcm=>{ hasImg=true; const r=num(S2.garudaRatio)||0.9, cy=Math.round(hcm*360000), cx=Math.round(hcm*r*360000), id=++imgId;
     return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${id}" name="ตราครุฑ ${id}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="garuda.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`; };
   function runs(node,f){
@@ -1330,7 +1329,7 @@ function docxBuild(docs){
   function pPr(el,o={}){
     const cl=el.classList||{contains:()=>false}, st=(el.getAttribute&&el.getAttribute('style'))||'';
     let jc=o.jc||'';
-    if(!jc){ if(cl.contains('c')||cl.contains('tc')||cl.contains('tt')||cl.contains('mt')) jc='center'; else if(cl.contains('r')) jc='right'; else if(cl.contains('ind')) jc='both'; }
+    if(!jc){ if(cl.contains('c')||cl.contains('tc')||cl.contains('tt')||cl.contains('mt')) jc='center'; else if(cl.contains('r')) jc='right';  }
     const before=cl.contains('sp2')?280:cl.contains('sp')?120:(o.before||0);
     const ml=(st.match(/margin-left:\s*([\d.]+)cm/)||[])[1];
     let ind=''; if(o.ind) ind=o.ind; else if(cl.contains('ind')||ml) ind=`<w:ind${ml?` w:left="${TW(+ml)}"`:''}${cl.contains('ind')?` w:firstLine="${TW(2.5)}"`:''}/>`;
