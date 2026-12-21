@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบติดตามผู้ป่วยวัณโรค รพช.ศรีสาคร</title>
+<meta name="description" content="ระบบติดตามผู้ป่วยวัณโรค คลินิกวัณโรค รพช.ศรีสาคร ดูภาพรวม รายชื่อและที่อยู่ผู้ป่วยแยกตามหน่วยบริการ เข้าใช้ด้วย PIN">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f5f58">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f5f4,#0d1513);--card:light-dark(#fff,#16201d);--tx:light-dark(#17211e,#e5eeeb);--mut:light-dark(#5b6a65,#95a59f);--bd:light-dark(#dfe6e3,#283631);
+--pri:light-dark(#0f5f58,#2dd4bf);--pri2:light-dark(#e3f1ef,#133b36);--on:light-dark(#fff,#04201d);--band:#0f5f58;
+--ok:light-dark(#15803d,#4ade80);--okb:light-dark(#dcfce7,#14351f);--warn:light-dark(#b45309,#fbbf24);--warnb:light-dark(#fef3c7,#3a2f12);
+--bad:light-dark(#b91c1c,#f87171);--badb:light-dark(#fee2e2,#3b1717);--gr:light-dark(#475569,#94a3b8);--grb:light-dark(#e9eef3,#232c35);--pu:light-dark(#6d28d9,#c4b5fd);--pub:light-dark(#ede9fe,#2a2142)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Sarabun","Noto Sans Thai",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 0 12px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+.brand h1{font-size:clamp(19px,3.4vw,25px);line-height:1.15;margin:0;font-weight:700}
+.brand div div{font-size:14px;opacity:.85}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{background:rgb(255 255 255/.16);border-radius:99px;padding:4px 12px;font-size:14px}
+header button{background:transparent;color:#fff;border-color:rgb(255 255 255/.45)}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{border:0;border-radius:10px 10px 0 0;background:transparent;color:#fff;opacity:.8;padding:10px 16px;min-height:46px;font-weight:600;white-space:nowrap}
+nav button.on{background:var(--bg);color:var(--pri);opacity:1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+.bar .grow{flex:1 1 220px}
+.note{font-size:14px;color:var(--mut)}
+button,select,input{font:inherit;font-size:16px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;min-height:44px}
+button{cursor:pointer;font-weight:500}button:hover{border-color:var(--pri)}
+button.p{background:var(--pri);color:var(--on);border-color:var(--pri)}
+button.x{color:var(--bad);border-color:var(--bad)}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+input[type=search],input[type=text],input[type=password]{width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--pri);margin:0;flex:none}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-top:14px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:14px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:34px;line-height:1.15;color:var(--pri)}
+.kpi span{font-size:14px;color:var(--mut)}
+.g2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g2>.card{margin-top:0}.g2{margin-top:14px}
+.r{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.r .l{width:clamp(110px,32%,200px);flex:none}.r .t{flex:1;background:var(--grb);border-radius:6px;height:14px;overflow:hidden}
+.r .t i{display:block;height:100%;border-radius:6px}.r b{flex:none;min-width:2.5em;text-align:right}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap;background:var(--card);position:sticky;top:0}
+td.n,th.n{text-align:right}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.s0{background:var(--warnb);color:var(--warn)}.s1,.s2{background:var(--okb);color:var(--ok)}.s3,.s5{background:var(--badb);color:var(--bad)}.s4{background:var(--grb);color:var(--gr)}.s6{background:var(--pub);color:var(--pu)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:thin}
+.chip{flex:none;border-radius:99px;padding:6px 14px;min-height:40px;background:var(--card)}
+.chip.on{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.chip small{opacity:.75;margin-left:4px}
+.ugrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-top:10px}
+.pc{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;display:grid;gap:8px}
+.pc.sel{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri2) inset}
+.pc .top{display:flex;gap:10px;align-items:flex-start}
+.pc .nm{font-weight:700;font-size:17px;line-height:1.3}
+.pc .no{font-size:13px;color:var(--mut)}
+.pc .ad{font-size:15px;display:flex;gap:6px}
+.pc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:14px}
+.pc dt{color:var(--mut)}.pc dd{margin:0}
+.empty{color:var(--mut);font-style:italic}
+.uhead{display:flex;align-items:center;gap:10px;margin:22px 0 0;padding-bottom:6px;border-bottom:2px solid var(--pri)}
+.uhead h2{margin:0;font-size:19px}.uhead .note{margin-left:auto}
+.sticky{padding:8px 0;border-bottom:1px solid var(--bd)}
+@media(min-width:900px){.sticky{position:sticky;top:0;z-index:5;background:var(--bg)}}
+.msg{background:var(--warnb);color:var(--warn);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.5);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg{background:var(--card);border-radius:16px;padding:20px;width:min(760px,100%);max-height:92vh;overflow:auto}
+.f{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.f .wide{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:500}
+label input,label select{color:var(--tx);font-weight:400}
+.err{color:var(--bad);font-size:15px;min-height:1.4em;margin:10px 0}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--band)}
+.login form{background:var(--card);border-radius:18px;padding:28px;width:min(400px,100%);display:grid;gap:12px;text-align:center}
+.login h1{font-size:23px;margin:6px 0 0;line-height:1.25}
+.login input{font-size:20px;text-align:center}
+.pw{position:relative}.pw button{position:absolute;right:4px;top:4px;min-height:36px;padding:2px 10px;font-size:14px;border:0;background:transparent;color:var(--mut)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:30px 16px}
+#pr{display:none}
+@media(max-width:640px){table{font-size:14px}.wrap{padding:0 12px}.hd{padding:10px 0}.logo{width:38px;height:38px}header button{min-height:38px;padding:4px 10px;font-size:15px}.badge{font-size:13px}nav button{padding:8px 12px}.bar{gap:6px}.bar button{min-height:40px;padding:6px 10px;font-size:15px}.bar select{flex:1 1 45%}}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;color:#000}#app,#modal{display:none!important}#pr{display:block;font-size:12.5px;color:#000}
+ #pr h1{font-size:18px;margin:0}#pr h2{font-size:15px;margin:14px 0 6px;color:#000}#pr table{width:100%;border-collapse:collapse;page-break-inside:auto}#pr tr{page-break-inside:avoid}
+ #pr th,#pr td{border:1px solid #888;padding:4px 6px;color:#000;position:static;background:#fff;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div id="app"><div class="login"><div style="color:#fff">กำลังโหลด…</div></div></div><div id="modal"></div><div id="pr"></div>
+<script>
+{
+const API='https://nwtkxhxylvodnmzgewzz.supabase.co/rest/v1/rpc/',KEY='sb_publishable_v4sw6xtIwykzHsZ4dVMfZA_ZFpGiOep';
+async function rpc(fn,body){let r;try{r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจอินเทอร์เน็ต')}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok)throw new Error((j&&j.message)||('เซิร์ฟเวอร์ตอบกลับผิดพลาด ('+r.status+')'));return j}
+const S=['กำลังรักษา','หาย (Cured)','ครบ (completed)','ตาย (Died)','โอนออก (Transferred out)','จำหน่ายขาดยาติดต่อกัน 2เดือน','เปลี่ยนสูตร MDR TB'];
+const T=['New M+','New M-','relapse','รับโอนจาก ที่อื่น','รักษาหลังจากขาดยา','EP TB'];
+const HL=['ตรวจแล้ว ผลลบ (Neg)','เป็น HIV ก่อนรักษา TB','ไม่ตรวจ','รอตรวจ'],VL=['เยี่ยมบ้านแล้ว','ยังไม่ได้เยี่ยมบ้าน','ไม่อยู่ในพื้นที่'];
+const U0=['โรงพยาบาล','รพ.สต.กลูบี','รพ.สต.ตะมะยูง','รพ.สต.ตามุง','รพ.สต.ตืองอ','รพ.สต.ป่าไผ่','รพ.สต.ลาเวง','รพ.สต.ไอร์แยง','นอกเขต ศรีสาคร'];
+const QN=['ต.ค.–ธ.ค.','ม.ค.–มี.ค.','เม.ย.–มิ.ย.','ก.ค.–ก.ย.'];
+const TABS=[['dash','ภาพรวม'],['unit','หน่วยบริการ'],['list','ทะเบียนผู้ป่วย']];
+let pass='',admin=false,R=[],U=U0.slice(),loaded=false,loadErr='',upd=null,pend=false,saving=false,sel=new Set();
+let st={tab:'dash',fy:'all',q:'all',unit:'all',fs:S[0],ls:'all',lu:'all',find:'',draft:null,eid:null};
+try{Object.assign(st,JSON.parse(sessionStorage.getItem('tbst')||'{}'),{draft:null,eid:null})}catch(e){}
+const save=()=>{try{sessionStorage.setItem('tbst',JSON.stringify(st))}catch(e){}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ym=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?[+m[1],+m[2],+m[3]]:null};
+const fy=s=>{const a=ym(s);return a?(a[1]>=10?a[0]+1:a[0])+543:0};
+const qt=s=>{const a=ym(s);if(!a)return 0;const m=a[1];return m>=10?1:m<=3?2:m<=6?3:4};
+const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thd=s=>{const a=ym(s);return a?a[2]+' '+MO[a[1]-1]+' '+String(a[0]+543).slice(2):'-'};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const days=(a,b)=>{const x=ym(a),y=ym(b);return x&&y?Math.round((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/864e5):0};
+const pc=(n,t)=>t?Math.round(n/t*100):0;
+const num=no=>{const m=/(\d+)\s*-\s*(\d+)/.exec(no||'');return m?[+m[2],+m[1]]:[0,0]};
+const tag=s=>'<span class="tag s'+Math.max(0,S.indexOf(s))+'">'+esc(s)+'</span>';
+const scope=()=>R.filter(r=>(st.fy=='all'||fy(r.date)==st.fy)&&(st.q=='all'||qt(r.date)==st.q));
+const stOK=(r,f)=>f=='all'||r.status==f||(f=='จำหน่ายแล้ว'&&r.status!=S[0]);
+const hit=(r,q)=>!q||[r.no,r.name,r.address].join(' ').toLowerCase().includes(q.toLowerCase());
+const opts=(l,v,all)=>(all?'<option value="all">'+all+'</option>':'')+l.map(x=>'<option '+(v==x?'selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+const LOGO='<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0f5f58" d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg>';
+
+// ---------- เข้าสู่ระบบ ----------
+function gate(msg){$('app').innerHTML='<div class="login"><form id="pf"><div style="display:flex;justify-content:center"><div class="logo" style="background:var(--pri2)">'+LOGO+'</div></div><h1>ระบบติดตามผู้ป่วยวัณโรค</h1><div class="note">คลินิกวัณโรค รพช.ศรีสาคร</div>'+
+ '<label for="pin" style="text-align:left;margin-top:8px">PIN หรือรหัสแอดมิน</label><div class="pw"><input id="pin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="eye">แสดง</button></div>'+
+ '<div class="err" id="pe" role="alert"></div><button class="p" id="pb">เข้าสู่ระบบ</button><div class="note">ผู้ชมใช้ PIN ที่ได้รับ · แอดมินใช้รหัสแอดมินเพื่อแก้ไขข้อมูล</div></form></div>';
+ if(msg)$('pe').textContent=msg;
+ $('eye').onclick=()=>{const i=$('pin');i.type=i.type=='password'?'text':'password';$('eye').textContent=i.type=='password'?'แสดง':'ซ่อน';i.focus()};
+ $('pf').onsubmit=async e=>{e.preventDefault();const p=$('pin').value.trim();if(!p){$('pe').textContent='กรุณาใส่ PIN';return}
+  $('pb').disabled=true;$('pb').textContent='กำลังตรวจสอบ…';$('pe').textContent='';
+  try{const r=await rpc('login',{p});if(!r){$('pe').textContent='รหัสไม่ถูกต้อง (ตัวพิมพ์เล็ก-ใหญ่ต้องตรงกัน)';$('pin').select()}
+   else{pass=p;admin=r=='admin';try{sessionStorage.setItem('tbp',p)}catch(x){}render();load();return}}
+  catch(x){$('pe').textContent=x.message}
+  $('pb').disabled=false;$('pb').textContent='เข้าสู่ระบบ'};
+ $('pin').focus()}
+function logout(){pass='';admin=false;R=[];loaded=false;sel.clear();try{sessionStorage.removeItem('tbp')}catch(x){}gate()}
+async function load(){if(!pass)return;try{const d=await rpc('get_patients',{p:pass});loaded=true;loadErr='';
+  R=(d||[]).map(x=>Object.assign({},x,{dc:x.dc||'',name:x.name||'',address:x.address||''}));
+  R.sort((a,b)=>{const x=num(a.no),y=num(b.no);return x[0]-y[0]||x[1]-y[1]});
+  U=[...new Set(U0.concat(R.map(r=>r.unit).filter(Boolean)))];upd=new Date();
+  const ids=new Set(R.map(r=>r.id));sel.forEach(i=>ids.has(i)||sel.delete(i));
+  if(!$('fm'))render()}catch(e){loadErr='โหลดข้อมูลไม่สำเร็จ: '+e.message;if(!$('fm'))render()}}
+
+// ---------- กราฟ ----------
+function bars(en,col,pct){const tot=en.reduce((a,e)=>a+e[1],0),m=Math.max(1,...en.map(e=>e[1]));
+ return en.map(e=>'<div class="r"><span class="l">'+esc(e[0])+'</span><div class="t"><i style="width:'+(e[1]/m*100)+'%;background:var(--'+(col||'pri')+')"></i></div><b>'+e[1]+(pct&&tot?' <span class="note">('+pc(e[1],tot)+'%)</span>':'')+'</b></div>').join('')}
+const cnt=(d,f,vals)=>vals.map(v=>[v,d.filter(r=>f(r)==v).length]);
+
+// ---------- หน้าจอ ----------
+function render(){
+ if(!pass)return gate();
+ const d=scope(),yrs=[...new Set(R.map(r=>fy(r.date)).filter(Boolean))].sort();
+ let h='<header><div class="wrap"><div class="hd"><div class="brand"><div class="logo">'+LOGO+'</div><div><h1>ระบบติดตามผู้ป่วยวัณโรค</h1><div>คลินิกวัณโรค รพช.ศรีสาคร</div></div></div>'+
+  '<div class="who"><span class="badge">'+(admin?'แอดมิน · แก้ไขได้':'ผู้ชม · ดูอย่างเดียว')+'</span>'+(admin?'<button class="p" id="addB" style="background:#fff;color:#0f5f58;border-color:#fff">+ เพิ่มผู้ป่วย</button>':'')+'<button id="lo">ออกจากระบบ</button></div></div>'+
+  '<nav>'+TABS.map(t=>'<button data-tab="'+t[0]+'" class="'+(st.tab==t[0]?'on':'')+'">'+t[1]+(t[0]=='unit'&&sel.size?' ('+sel.size+')':'')+'</button>').join('')+'</nav></div></header><main class="wrap">'+
+  '<div class="bar"><select id="fy" aria-label="ปีงบประมาณ">'+'<option value="all">ทุกปีงบประมาณ</option>'+yrs.map(y=>'<option '+(st.fy==y?'selected':'')+' value="'+y+'">ปีงบประมาณ '+y+'</option>').join('')+'</select>'+
+  '<select id="q" aria-label="ไตรมาส"><option value="all">ทุกไตรมาส</option>'+[1,2,3,4].map(i=>'<option '+(st.q==i?'selected':'')+' value="'+i+'">ไตรมาส '+i+' ('+QN[i-1]+')</option>').join('')+'</select>'+
+  '<button id="rf" title="โหลดข้อมูลล่าสุด">↻ รีเฟรช</button><span class="note">'+(upd?'ข้อมูล ณ '+upd.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.':'')+'</span></div>'+
+  (loadErr?'<div class="msg">'+esc(loadErr)+'</div>':'');
+ if(!loaded&&!loadErr)h+='<div class="card note">กำลังโหลดข้อมูล…</div>';
+ else if(st.tab=='dash')h+=dash(d);
+ else if(st.tab=='unit')h+=unitView(d);
+ else h+=listView(d);
+ h+='</main><footer>ข้อมูลส่วนบุคคลของผู้ป่วย ใช้เพื่อการดูแลรักษาเท่านั้น ห้ามเผยแพร่ · ปีงบประมาณ: ไตรมาส 1 = ต.ค.–ธ.ค.</footer>';
+ const y=scrollY;$('app').innerHTML=h;scrollTo(0,y);bind(d);const c=document.querySelector('.chip.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'})}
+
+function dash(d){
+ const tr=d.length,on=d.filter(r=>r.status==S[0]).length,out=tr-on,ok=d.filter(r=>r.status==S[1]||r.status==S[2]).length;
+ const sm=k=>d.reduce((x,r)=>x+(+r[k]||0),0),ct=sm('cn'),xd=sm('xd'),xr=sm('xr'),xp=sm('xp');
+ const hk=d.filter(r=>r.hiv==HL[0]||r.hiv==HL[1]).length,vk=d.filter(r=>r.vis==VL[0]).length,vn=d.filter(r=>r.vis==VL[1]).length,vo=d.filter(r=>r.vis==VL[2]).length;
+ const K=(t,v,s,c)=>'<div class="kpi"><span>'+t+'</span><b'+(c?' style="color:var(--'+c+')"':'')+'>'+v+'</b>'+(s?'<span>'+s+'</span>':'')+'</div>';
+ const dY=R.filter(r=>st.fy=='all'||fy(r.date)==st.fy);
+ let h='<div class="kpis">'+K('ผู้ป่วยขึ้นทะเบียน',tr,'ราย')+K('กำลังรักษาอยู่',on,'ราย','warn')+K('อัตรารักษาสำเร็จ',pc(ok,out)+'%','หาย+ครบ '+ok+' จากจำหน่าย '+out+' ราย','ok')+K('เยี่ยมบ้านแล้ว',pc(vk,vk+vn)+'%',vk+' จาก '+(vk+vn)+' รายในพื้นที่')+
+  K('ทราบผล HIV',pc(hk,tr)+'%',hk+' จาก '+tr+' ราย')+K('ผู้สัมผัสร่วมบ้าน',ct,'ราย · เป้าหมาย '+tr*3+' ('+pc(ct,tr*3)+'%)')+K('ผู้สัมผัสได้ X-ray',pc(xd,ct)+'%',xd+' จาก '+ct+' ราย')+'</div>';
+ // ตารางสรุปตามหน่วยบริการ
+ h+='<div class="card"><h2>สรุปตามหน่วยบริการ</h2><div class="scroll"><table><thead><tr><th>หน่วยบริการ</th><th class="n">ขึ้นทะเบียน</th><th class="n">กำลังรักษา</th><th class="n">รักษาสำเร็จ</th><th class="n">เยี่ยมบ้าน</th><th class="n">ผู้สัมผัส / X-ray</th><th></th></tr></thead><tbody>'+
+  U.map(u=>{const x=d.filter(r=>r.unit==u);if(!x.length)return '';const a=x.filter(r=>r.status==S[0]).length,o=x.length-a,k=x.filter(r=>r.status==S[1]||r.status==S[2]).length,v=x.filter(r=>r.vis==VL[0]).length,vv=x.filter(r=>r.vis!=VL[2]).length,c=x.reduce((s,r)=>s+(+r.cn||0),0),xx=x.reduce((s,r)=>s+(+r.xd||0),0);
+   return '<tr><td><b>'+esc(u)+'</b></td><td class="n">'+x.length+'</td><td class="n">'+(a?'<span class="tag s0">'+a+'</span>':'0')+'</td><td class="n">'+(o?pc(k,o)+'%':'-')+'</td><td class="n">'+(vv?pc(v,vv)+'%':'-')+'</td><td class="n">'+c+' / '+xx+'</td><td><button class="sm" data-go="'+esc(u)+'">ดูรายชื่อ</button></td></tr>'}).join('')+'</tbody></table></div></div>';
+ h+='<div class="g2"><div class="card"><h2>ขึ้นทะเบียนรายไตรมาส'+(st.fy=='all'?' (รวมทุกปี)':'')+'</h2>'+bars([1,2,3,4].map(i=>['ไตรมาส '+i+' ('+QN[i-1]+')',dY.filter(r=>qt(r.date)==i).length]))+'</div>'+
+  '<div class="card"><h2>สถานะ / ผลการรักษา</h2>'+bars(cnt(d,r=>r.status,S),'warn',1)+'</div>'+
+  '<div class="card"><h2>ประเภทผู้ป่วย</h2>'+bars(cnt(d,r=>r.type,T),'gr',1)+'</div>'+
+  '<div class="card"><h2>คัดกรองผู้สัมผัสร่วมบ้านด้วย X-ray</h2>'+bars([['X-ray แล้ว',xd],['ไม่ยินยอม X-ray',xr],['ยังไม่ได้ X-ray',xp]],'bad',1)+'</div>'+
+  '<div class="card"><h2>การตรวจ HIV</h2>'+bars(cnt(d,r=>r.hiv,HL),'pu',1)+'</div>'+
+  '<div class="card"><h2>การเยี่ยมบ้าน</h2>'+bars(cnt(d,r=>r.vis,VL),'ok',1)+'</div></div>';
+ return h}
+
+function pcard(r){const on=r.status==S[0];
+ return '<article class="pc'+(sel.has(r.id)?' sel':'')+'"><div class="top"><input type="checkbox" data-s="'+esc(r.id)+'" '+(sel.has(r.id)?'checked':'')+' aria-label="เลือก '+esc(r.no)+'"><div style="flex:1"><div class="nm">'+(r.name?esc(r.name):'<span class="empty">ยังไม่มีชื่อ</span>')+'</div><div class="no">'+esc(r.no)+' · '+esc(r.type)+'</div></div>'+tag(r.status)+'</div>'+
+  '<div class="ad"><span aria-hidden="true">📍</span><span>'+(r.address?esc(r.address):'<span class="empty">ยังไม่มีที่อยู่</span>')+'</span></div>'+
+  '<dl><dt>ขึ้นทะเบียน</dt><dd>'+thd(r.date)+(on?' · รักษามาแล้ว '+days(r.date,today())+' วัน':'')+'</dd>'+(r.dc?'<dt>จำหน่าย</dt><dd>'+thd(r.dc)+'</dd>':'')+
+  '<dt>เยี่ยมบ้าน</dt><dd>'+esc(r.vis)+'</dd><dt>HIV</dt><dd>'+esc(r.hiv)+'</dd><dt>ผู้สัมผัส</dt><dd>'+(+r.cn||0)+' ราย'+(+r.cn?' · X-ray แล้ว '+r.xd+(+r.xr?' · ไม่ยินยอม '+r.xr:'')+(+r.xp?' · ยังไม่ได้ '+r.xp:''):'')+'</dd></dl>'+
+  (admin?'<div><button class="sm" data-ed="'+esc(r.id)+'">แก้ไขข้อมูล</button></div>':'')+'</article>'}
+const unitRows=d=>d.filter(r=>(st.unit=='all'||r.unit==st.unit)&&stOK(r,st.fs)&&hit(r,st.find));
+function unitView(d){const L=unitRows(d),base=d.filter(r=>stOK(r,st.fs)&&hit(r,st.find));
+ let h='<div class="sticky"><div class="chips" role="tablist"><button class="chip'+(st.unit=='all'?' on':'')+'" data-u="all">ทุกหน่วย<small>'+base.length+'</small></button>'+
+  U.map(u=>{const n=base.filter(r=>r.unit==u).length;return n||st.unit==u?'<button class="chip'+(st.unit==u?' on':'')+'" data-u="'+esc(u)+'">'+esc(u)+'<small>'+n+'</small></button>':''}).join('')+'</div>'+
+  '<div class="bar" style="margin:6px 0 0"><select id="fs" aria-label="สถานะ">'+opts(['จำหน่ายแล้ว'].concat(S),st.fs,'ทุกสถานะ')+'</select><input class="grow" type="search" id="find" placeholder="ค้นหาชื่อ ที่อยู่ หรือเลขทะเบียน" value="'+esc(st.find)+'">'+
+  '<button id="sa">เลือกทั้งหมด ('+L.length+')</button>'+(sel.size?'<button id="sn">ล้าง ('+sel.size+')</button><button id="sc">คัดลอก</button><button class="p" id="sp">พิมพ์ที่เลือก</button>':'<button class="p" id="sp">พิมพ์รายชื่อนี้</button>')+'<span class="note" id="sm"></span></div></div>';
+ if(!L.length)return h+'<div class="card note">ไม่พบผู้ป่วยตามเงื่อนไขนี้</div>';
+ const groups=(st.unit=='all'?U:[st.unit]).map(u=>[u,L.filter(r=>r.unit==u)]).filter(g=>g[1].length);
+ groups.forEach(([u,G])=>{const all=G.every(r=>sel.has(r.id));
+  h+='<div class="uhead"><input type="checkbox" data-gu="'+esc(u)+'" '+(all?'checked':'')+' aria-label="เลือกทั้งหน่วย '+esc(u)+'"><h2>'+esc(u)+'</h2><span class="note">'+G.length+' ราย</span></div><div class="ugrid">'+G.slice().reverse().map(pcard).join('')+'</div>'});
+ return h}
+
+function listView(d){const L=d.filter(r=>(st.lu=='all'||r.unit==st.lu)&&stOK(r,st.ls)&&hit(r,st.find));
+ return '<div class="bar"><select id="lu" aria-label="หน่วยบริการ">'+opts(U,st.lu,'ทุกหน่วยบริการ')+'</select><select id="ls" aria-label="สถานะ">'+opts(['จำหน่ายแล้ว'].concat(S),st.ls,'ทุกสถานะ')+'</select><input class="grow" type="search" id="find" placeholder="ค้นหาชื่อ ที่อยู่ หรือเลขทะเบียน" value="'+esc(st.find)+'"><button id="cp">คัดลอกตาราง (CSV)</button><span class="note" id="cpm"></span></div>'+
+  '<div class="card" style="padding:0"><div class="scroll" style="max-height:75vh"><table><thead><tr><th>เลขทะเบียน</th><th>ชื่อ-สกุล</th><th>ที่อยู่</th><th>หน่วยบริการ</th><th>ขึ้นทะเบียน</th><th>ประเภท</th><th>สถานะ</th><th>จำหน่าย</th><th class="n">ผู้สัมผัส</th><th class="n">X-ray</th><th>HIV</th><th>เยี่ยมบ้าน</th>'+(admin?'<th></th>':'')+'</tr></thead><tbody>'+
+  L.slice().reverse().map(r=>'<tr><td style="white-space:nowrap">'+esc(r.no)+'</td><td>'+esc(r.name)+'</td><td style="min-width:180px">'+esc(r.address)+'</td><td style="white-space:nowrap">'+esc(r.unit)+'</td><td style="white-space:nowrap">'+thd(r.date)+'</td><td style="white-space:nowrap">'+esc(r.type)+'</td><td>'+tag(r.status)+'</td><td style="white-space:nowrap">'+thd(r.dc)+'</td><td class="n">'+(+r.cn||0)+'</td><td class="n">'+(+r.xd||0)+'</td><td style="white-space:nowrap">'+esc(r.hiv)+'</td><td style="white-space:nowrap">'+esc(r.vis)+'</td>'+(admin?'<td><button class="sm" data-ed="'+esc(r.id)+'">แก้ไข</button></td>':'')+'</tr>').join('')+
+  '</tbody></table></div></div><div class="note" style="margin-top:8px">'+L.length+' ราย</div>'}
+
+function bind(d){
+ const ch=(id,k)=>{const e=$(id);if(e)e.onchange=()=>{st[k||id]=e.value;save();render()}};
+ ch('fy');ch('q');ch('fs');ch('lu');ch('ls');
+ const f=$('find');if(f){let t;f.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{st.find=f.value;save();render();const n=$('find');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)}}
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.tab;save();render();scrollTo(0,0)});
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st.tab='unit';st.unit=b.dataset.go;st.fs='all';save();render();scrollTo(0,0)});
+ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{st.unit=b.dataset.u;save();render()});
+ document.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.s):sel.delete(c.dataset.s);render()});
+ document.querySelectorAll('[data-gu]').forEach(c=>c.onchange=()=>{unitRows(d).filter(r=>r.unit==c.dataset.gu).forEach(r=>c.checked?sel.add(r.id):sel.delete(r.id));render()});
+ document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>openForm(b.dataset.ed));
+ if($('addB'))$('addB').onclick=()=>openForm(null);
+ $('lo').onclick=logout;$('rf').onclick=load;
+ if($('sa'))$('sa').onclick=()=>{unitRows(d).forEach(r=>sel.add(r.id));render()};
+ if($('sn'))$('sn').onclick=()=>{sel.clear();render()};
+ if($('sc'))$('sc').onclick=()=>{const g=picked();const txt=g.map(([u,L])=>u+' ('+L.length+' ราย)\n'+L.map((r,i)=>(i+1)+'. '+(r.name||'-')+' ('+r.no+', '+r.status+')\n   ที่อยู่: '+(r.address||'-')).join('\n')).join('\n\n');
+  copy(txt,'sm')};
+ if($('sp'))$('sp').onclick=()=>printList(sel.size?picked():groupsOf(unitRows(d)));
+ if($('cp'))$('cp').onclick=()=>{const L=d.filter(r=>(st.lu=='all'||r.unit==st.lu)&&stOK(r,st.ls)&&hit(r,st.find));
+  const H=['เลขทะเบียน','ชื่อ-สกุล','ที่อยู่','หน่วยบริการ','วันขึ้นทะเบียน','ประเภท','สถานะ','วันจำหน่าย','ผู้สัมผัส','X-ray แล้ว','ไม่ยินยอม X-ray','ยังไม่ได้ X-ray','HIV','เยี่ยมบ้าน'];
+  const c=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  copy([H].concat(L.map(r=>[r.no,r.name,r.address,r.unit,r.date,r.type,r.status,r.dc,r.cn,r.xd,r.xr,r.xp,r.hiv,r.vis])).map(a=>a.map(c).join(',')).join('\n'),'cpm')};
+ if(st.draft&&!$('fm'))showForm()}
+function copy(txt,id){navigator.clipboard.writeText(txt).then(()=>$(id).textContent='คัดลอกแล้ว วางใน LINE/Word/Excel ได้',()=>$(id).textContent='คัดลอกไม่สำเร็จ')}
+const groupsOf=L=>U.map(u=>[u,L.filter(r=>r.unit==u)]).filter(g=>g[1].length);
+const picked=()=>groupsOf(R.filter(r=>sel.has(r.id)));
+function printList(g){if(!g.length)return;
+ $('pr').innerHTML='<h1>รายชื่อผู้ป่วยวัณโรค แยกตามหน่วยบริการ</h1><div>คลินิกวัณโรค รพช.ศรีสาคร · พิมพ์วันที่ '+thd(today())+' · ข้อมูลส่วนบุคคล ห้ามเผยแพร่</div>'+
+  g.map(([u,L])=>'<h2>'+esc(u)+' ('+L.length+' ราย)</h2><table><thead><tr><th>ที่</th><th>เลขทะเบียน</th><th>ชื่อ-สกุล</th><th>ที่อยู่</th><th>สถานะ</th><th>เยี่ยมบ้าน</th><th style="width:18%">หมายเหตุ</th></tr></thead><tbody>'+
+  L.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.no)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.address)+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.vis)+'</td><td></td></tr>').join('')+'</tbody></table>').join('');
+ window.print()}
+
+// ---------- ฟอร์มแอดมิน ----------
+function nextNo(date){const y=fy(date)%100;let mx=0;R.forEach(r=>{const n=num(r.no);if(n[0]==y)mx=Math.max(mx,n[1])});return 'TB '+(mx+1)+'-'+y}
+function openForm(id){const r=id?R.find(x=>x.id==id):null;pend=false;st.eid=id;
+ st.draft=r?{no:r.no,name:r.name,address:r.address,date:r.date,unit:r.unit,type:r.type,status:r.status,dc:r.dc||'',cn:+r.cn||0,xd:+r.xd||0,xr:+r.xr||0,hiv:r.hiv,vis:r.vis}
+  :{no:nextNo(today()),name:'',address:'',date:today(),unit:st.unit!='all'?st.unit:U[0],type:T[0],status:S[0],dc:'',cn:0,xd:0,xr:0,hiv:'รอตรวจ',vis:'ยังไม่ได้เยี่ยมบ้าน'};
+ showForm()}
+function showForm(){const f=st.draft,ed=st.eid;
+ const sl=(k,l,lab)=>'<label>'+lab+'<select id="f_'+k+'">'+opts(l,f[k])+'</select></label>';
+ const ip=(k,lab,ty,x,c)=>'<label'+(c?' class="'+c+'"':'')+'>'+lab+'<input id="f_'+k+'" type="'+ty+'" value="'+esc(f[k])+'" '+(x||'')+'></label>';
+ const nm='min="0" step="1" inputmode="numeric"';
+ $('modal').innerHTML='<div class="ov"><form class="dlg" id="fm" novalidate><h2>'+(ed?'แก้ไขข้อมูล '+esc(f.no):'เพิ่มผู้ป่วยใหม่')+'</h2><div class="f">'+
+  ip('name','ชื่อ-สกุล','text','maxlength="200" autocomplete="off"','wide')+ip('address','ที่อยู่ (บ้านเลขที่ หมู่ ตำบล)','text','maxlength="500" autocomplete="off"','wide')+
+  ip('no','เลขทะเบียน TB','text',ed?'readonly':'')+ip('date','วันที่ขึ้นทะเบียน','date')+sl('unit',U,'หน่วยบริการ')+sl('type',T,'ประเภทผู้ป่วย')+sl('status',S,'สถานะ / ผลการรักษา')+ip('dc','วันที่จำหน่าย','date')+
+  sl('hiv',HL,'ตรวจ HIV')+sl('vis',VL,'เยี่ยมบ้าน')+ip('cn','จำนวนผู้สัมผัสร่วมบ้าน','number',nm)+ip('xd','ผู้สัมผัสที่ X-ray แล้ว','number',nm)+ip('xr','ไม่ยินยอม X-ray','number',nm)+
+  '<label>ยังไม่ได้ X-ray (คำนวณให้)<input id="f_xp" disabled></label></div><div class="err" id="fe" role="alert"></div><div class="bar" style="justify-content:space-between;margin:0"><div class="bar" style="margin:0"><button class="p" id="sv">'+(saving?'กำลังบันทึก…':'บันทึก')+'</button><button type="button" id="cc">ยกเลิก</button></div>'+(ed?'<button type="button" class="x" id="dl">ลบรายการนี้</button>':'')+'</div></form></div>';
+ const xp=()=>{$('f_xp').value=(+$('f_cn').value||0)-(+$('f_xd').value||0)-(+$('f_xr').value||0);$('f_dc').disabled=$('f_status').value==S[0]};xp();
+ $('fm').oninput=$('fm').onchange=e=>{const k=e.target.id.slice(2);if(k in f){f[k]=e.target.value;if(k=='date'&&!ed)$('f_no').value=f.no=nextNo(f.date)}xp()};
+ $('cc').onclick=close;
+ if($('dl'))$('dl').onclick=async()=>{if(!pend){pend=true;$('dl').textContent='กดอีกครั้งเพื่อยืนยันการลบ';return}
+  try{await rpc('delete_patient',{p:pass,v_id:ed});sel.delete(ed);close();load()}catch(e){$('fe').textContent='ลบไม่สำเร็จ: '+e.message}};
+ $('fm').onsubmit=async e=>{e.preventDefault();if(saving)return;const m=validate(f,ed);if(m){$('fe').textContent=m;return}
+  const no=norm(f.no),o={id:ed||idOf(no),no,name:f.name.trim(),address:f.address.trim(),date:f.date,unit:f.unit,type:f.type,status:f.status,dc:f.status==S[0]?'':f.dc,cn:+f.cn||0,xd:+f.xd||0,xr:+f.xr||0,hiv:f.hiv,vis:f.vis};
+  o.xp=o.cn-o.xd-o.xr;saving=true;$('sv').textContent='กำลังบันทึก…';
+  try{await rpc('save_patient',{p:pass,r:o,is_new:!ed});saving=false;close();load()}catch(x){saving=false;$('sv').textContent='บันทึก';$('fe').textContent='บันทึกไม่สำเร็จ: '+x.message}};
+ $('f_name').focus()}
+const norm=no=>no.trim().replace(/\s*-\s*/,'-').replace(/^tb\s*/i,'TB ');
+const idOf=no=>{const n=num(no);return 'tb-'+n[0]+'-'+n[1]};
+function validate(f,ed){const no=norm(f.no);
+ if(!/^TB \d+-\d{2}$/.test(no))return 'เลขทะเบียนต้องเป็นรูปแบบ "TB 12-70"';
+ if(!ym(f.date))return 'กรุณาเลือกวันที่ขึ้นทะเบียน';
+ if(f.date>today())return 'วันที่ขึ้นทะเบียนอยู่ในอนาคต';
+ if(num(no)[0]!=fy(f.date)%100)return 'เลขท้ายทะเบียน (-'+num(no)[0]+') ไม่ตรงกับปีงบประมาณของวันที่ขึ้นทะเบียน ('+fy(f.date)+')';
+ if(!ed&&R.some(r=>idOf(r.no)==idOf(no)))return 'เลขทะเบียน '+no+' มีอยู่แล้ว';
+ if(f.status!=S[0]){if(!ym(f.dc))return 'ผู้ป่วยที่จำหน่ายแล้วต้องมีวันที่จำหน่าย';if(f.dc<f.date)return 'วันที่จำหน่ายต้องไม่ก่อนวันขึ้นทะเบียน'}
+ for(const k of['cn','xd','xr'])if(!/^\d+$/.test(String(f[k]).trim()))return 'จำนวนผู้สัมผัสต้องเป็นเลขจำนวนเต็มตั้งแต่ 0';
+ if(+f.xd+ +f.xr>+f.cn)return 'X-ray แล้ว + ไม่ยินยอม ต้องไม่เกินจำนวนผู้สัมผัส';
+ return ''}
+function close(){st.draft=null;st.eid=null;pend=false;$('modal').innerHTML='';render()}
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('fm'))close()});
+
+// ---------- เริ่มต้น ----------
+try{pass=sessionStorage.getItem('tbp')||''}catch(e){}
+if(pass){rpc('login',{p:pass}).then(r=>{if(!r){logout();return}admin=r=='admin';render();load()},e=>{pass='';gate(e.message)})}else gate();
+setInterval(()=>{if(pass&&!document.hidden&&!$('fm'))load()},60000);
+}
+</script></body></html>
