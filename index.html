@@ -2,7 +2,7 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ระบบติดตามผู้ป่วยวัณโรค รพช.ศรีสาคร</title>
-<meta name="description" content="ระบบติดตามผู้ป่วยวัณโรค คลินิกวัณโรค รพช.ศรีสาคร ดูภาพรวม รายชื่อและที่อยู่ผู้ป่วยแยกตามหน่วยบริการ เข้าใช้ด้วย PIN">
+<meta name="description" content="ระบบติดตามผู้ป่วยวัณโรค คลินิกวัณโรค รพช.ศรีสาคร ดูภาพรวม รายชื่อและที่อยู่ผู้ป่วยแยกตามหน่วยบริการ เข้าใช้ด้วยบัญชีผู้ใช้รายบุคคล">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0f5f58">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,10 +88,21 @@ label input,label select{color:var(--tx);font-weight:400}
 .login{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--band)}
 .login form{background:var(--card);border-radius:18px;padding:28px;width:min(400px,100%);display:grid;gap:12px;text-align:center}
 .login h1{font-size:23px;margin:6px 0 0;line-height:1.25}
-.login input{font-size:20px;text-align:center}
+.login input{font-size:18px}.login label{text-align:left}
 .pw{position:relative}.pw button{position:absolute;right:4px;top:4px;min-height:36px;padding:2px 10px;font-size:14px;border:0;background:transparent;color:var(--mut)}
 footer{color:var(--mut);font-size:13px;text-align:center;padding:30px 16px}
 #pr{display:none}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#14302c;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:40;box-shadow:0 6px 24px rgb(0 0 0/.3);width:max-content;max-width:calc(100% - 24px);font-size:15px}
+.toast button{background:transparent;color:#5eead4;border-color:#5eead4;min-height:38px;padding:4px 12px}
+.toast.er{background:#7f1d1d}
+.log{list-style:none;margin:0;padding:0}.log>li{border-bottom:1px solid var(--bd);padding:10px 0;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.log .w{flex:1 1 260px}.log .m{font-size:13px;color:var(--mut)}.log .dif{font-size:14px;margin-top:2px}
+.dif del{color:var(--bad);text-decoration:line-through}.dif ins{color:var(--ok);text-decoration:none}
+.done{opacity:.6}
+details summary{cursor:pointer;color:var(--pri);font-size:14px;margin-top:4px}
+.drop{border:2px dashed var(--bd);border-radius:14px;padding:18px;text-align:center;display:grid;gap:8px;place-items:center}
+.drop.on{border-color:var(--pri);background:var(--pri2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media(max-width:640px){table{font-size:14px}.wrap{padding:0 12px}.hd{padding:10px 0}.logo{width:38px;height:38px}header button{min-height:38px;padding:4px 10px;font-size:15px}.badge{font-size:13px}nav button{padding:8px 12px}.bar{gap:6px}.bar button{min-height:40px;padding:6px 10px;font-size:15px}.bar select{flex:1 1 45%}}
 @media print{@page{size:A4;margin:12mm}body{background:#fff;color:#000}#app,#modal{display:none!important}#pr{display:block;font-size:12.5px;color:#000}
  #pr h1{font-size:18px;margin:0}#pr h2{font-size:15px;margin:14px 0 6px;color:#000}#pr table{width:100%;border-collapse:collapse;page-break-inside:auto}#pr tr{page-break-inside:avoid}
@@ -101,26 +112,32 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:30px 16px}
 <script>
 {
 const API='https://nwtkxhxylvodnmzgewzz.supabase.co/rest/v1/rpc/',KEY='sb_publishable_v4sw6xtIwykzHsZ4dVMfZA_ZFpGiOep';
+const ERR={'23514':'ข้อมูลไม่ผ่านการตรวจสอบ (เช่น วันที่จำหน่ายก่อนวันขึ้นทะเบียน หรือจำนวน X-ray ไม่ตรงกับจำนวนผู้สัมผัส)','23505':'ข้อมูลซ้ำกับที่มีอยู่แล้ว','22007':'รูปแบบวันที่ไม่ถูกต้อง','22008':'วันที่ไม่ถูกต้อง','22P02':'รูปแบบข้อมูลไม่ถูกต้อง'};
 async function rpc(fn,body){let r;try{r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจอินเทอร์เน็ต')}
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
- if(!r.ok)throw new Error((j&&j.message)||('เซิร์ฟเวอร์ตอบกลับผิดพลาด ('+r.status+')'));return j}
+ if(!r.ok){const c=j&&j.code,e=new Error(ERR[c]||(j&&j.message)||('เซิร์ฟเวอร์ตอบกลับผิดพลาด ('+r.status+')'));e.code=c;if(c=='28000'&&fn!='login')setTimeout(()=>expire(e.message));throw e}
+ return j}
 const S=['กำลังรักษา','หาย (Cured)','ครบ (completed)','ตาย (Died)','โอนออก (Transferred out)','จำหน่ายขาดยาติดต่อกัน 2เดือน','เปลี่ยนสูตร MDR TB'];
 const T=['New M+','New M-','relapse','รับโอนจาก ที่อื่น','รักษาหลังจากขาดยา','EP TB'];
 const HL=['ตรวจแล้ว ผลลบ (Neg)','เป็น HIV ก่อนรักษา TB','ไม่ตรวจ','รอตรวจ'],VL=['เยี่ยมบ้านแล้ว','ยังไม่ได้เยี่ยมบ้าน','ไม่อยู่ในพื้นที่'];
 const U0=['โรงพยาบาล','รพ.สต.กลูบี','รพ.สต.ตะมะยูง','รพ.สต.ตามุง','รพ.สต.ตืองอ','รพ.สต.ป่าไผ่','รพ.สต.ลาเวง','รพ.สต.ไอร์แยง','นอกเขต ศรีสาคร'];
 const QN=['ต.ค.–ธ.ค.','ม.ค.–มี.ค.','เม.ย.–มิ.ย.','ก.ค.–ก.ย.'];
-const TABS=[['dash','ภาพรวม'],['unit','หน่วยบริการ'],['list','ทะเบียนผู้ป่วย']];
-let pass='',admin=false,R=[],U=U0.slice(),loaded=false,loadErr='',upd=null,pend=false,saving=false,sel=new Set();
+const TABS=[['dash','ภาพรวม'],['unit','หน่วยบริการ'],['list','ทะเบียนผู้ป่วย'],['set','ตั้งค่า']];
+const FL={no:'เลขทะเบียน',name:'ชื่อ-สกุล',address:'ที่อยู่',date:'วันขึ้นทะเบียน',unit:'หน่วยบริการ',type:'ประเภท',status:'สถานะ',dc:'วันจำหน่าย',cn:'ผู้สัมผัส',xd:'X-ray แล้ว',xr:'ไม่ยินยอม X-ray',xp:'ยังไม่ได้ X-ray',hiv:'HIV',vis:'เยี่ยมบ้าน'};
+let tok='',me=null,admin=false,R=[],U=U0.slice(),loaded=false,loadErr='',upd=null,pend=false,saving=false,sel=new Set();
+let USERS=null,LOG=null,logMore=false,setMsg='';
 let st={tab:'dash',fy:'all',q:'all',unit:'all',fs:S[0],ls:'all',lu:'all',find:'',draft:null,eid:null};
 try{Object.assign(st,JSON.parse(sessionStorage.getItem('tbst')||'{}'),{draft:null,eid:null})}catch(e){}
 const save=()=>{try{sessionStorage.setItem('tbst',JSON.stringify(st))}catch(e){}};
 const $=i=>document.getElementById(i);
+const txt=(id,m)=>{const e=$(id);if(e)e.textContent=m};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ym=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?[+m[1],+m[2],+m[3]]:null};
 const fy=s=>{const a=ym(s);return a?(a[1]>=10?a[0]+1:a[0])+543:0};
 const qt=s=>{const a=ym(s);if(!a)return 0;const m=a[1];return m>=10?1:m<=3?2:m<=6?3:4};
 const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const thd=s=>{const a=ym(s);return a?a[2]+' '+MO[a[1]-1]+' '+String(a[0]+543).slice(2):'-'};
+const tht=s=>{if(!s)return '-';const d=new Date(s);return thd(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.'};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const days=(a,b)=>{const x=ym(a),y=ym(b);return x&&y?Math.round((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/864e5):0};
 const pc=(n,t)=>t?Math.round(n/t*100):0;
@@ -131,27 +148,41 @@ const stOK=(r,f)=>f=='all'||r.status==f||(f=='จำหน่ายแล้ว'
 const hit=(r,q)=>!q||[r.no,r.name,r.address].join(' ').toLowerCase().includes(q.toLowerCase());
 const opts=(l,v,all)=>(all?'<option value="all">'+all+'</option>':'')+l.map(x=>'<option '+(v==x?'selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>').join('');
 const LOGO='<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0f5f58" d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg>';
+const sp=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const modalOpen=()=>!!$('modal').innerHTML;
+
+// ---------- แจ้งเตือน + ย้อนกลับ ----------
+let tt;
+function toast(m,undo,er){clearTimeout(tt);let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}
+ e.className='toast'+(er?' er':'');e.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button id="tu">ย้อนกลับ</button>':'')+'<button id="tx" aria-label="ปิด">✕</button>';
+ $('tx').onclick=()=>e.remove();
+ if(undo)$('tu').onclick=async()=>{$('tu').disabled=true;$('tu').textContent='กำลังย้อนกลับ…';try{await undo();LOG=null;toast('ย้อนกลับเรียบร้อย');load()}catch(x){toast('ย้อนกลับไม่สำเร็จ: '+x.message,null,1)}};
+ tt=setTimeout(()=>e.remove(),undo?15000:5000)}
 
 // ---------- เข้าสู่ระบบ ----------
-function gate(msg){$('app').innerHTML='<div class="login"><form id="pf"><div style="display:flex;justify-content:center"><div class="logo" style="background:var(--pri2)">'+LOGO+'</div></div><h1>ระบบติดตามผู้ป่วยวัณโรค</h1><div class="note">คลินิกวัณโรค รพช.ศรีสาคร</div>'+
- '<label for="pin" style="text-align:left;margin-top:8px">PIN หรือรหัสแอดมิน</label><div class="pw"><input id="pin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="eye">แสดง</button></div>'+
- '<div class="err" id="pe" role="alert"></div><button class="p" id="pb">เข้าสู่ระบบ</button><div class="note">ผู้ชมใช้ PIN ที่ได้รับ · แอดมินใช้รหัสแอดมินเพื่อแก้ไขข้อมูล</div></form></div>';
- if(msg)$('pe').textContent=msg;
- $('eye').onclick=()=>{const i=$('pin');i.type=i.type=='password'?'text':'password';$('eye').textContent=i.type=='password'?'แสดง':'ซ่อน';i.focus()};
- $('pf').onsubmit=async e=>{e.preventDefault();const p=$('pin').value.trim();if(!p){$('pe').textContent='กรุณาใส่ PIN';return}
-  $('pb').disabled=true;$('pb').textContent='กำลังตรวจสอบ…';$('pe').textContent='';
-  try{const r=await rpc('login',{p});if(!r){$('pe').textContent='รหัสไม่ถูกต้อง (ตัวพิมพ์เล็ก-ใหญ่ต้องตรงกัน)';$('pin').select()}
-   else{pass=p;admin=r=='admin';try{sessionStorage.setItem('tbp',p)}catch(x){}render();load();return}}
-  catch(x){$('pe').textContent=x.message}
+function gate(msg){$('modal').innerHTML='';$('app').innerHTML='<div class="login"><form id="pf"><div style="display:flex;justify-content:center"><div class="logo" style="background:var(--pri2)">'+LOGO+'</div></div><h1>ระบบติดตามผู้ป่วยวัณโรค</h1><div class="note">คลินิกวัณโรค รพช.ศรีสาคร</div>'+
+ '<label>อีเมลหรือชื่อผู้ใช้<input id="lu_" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email"></label>'+
+ '<label>รหัสผ่าน<div class="pw"><input id="lp" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="eye">แสดง</button></div></label>'+
+ '<div class="err" id="pe" role="alert"></div><button class="p" id="pb">เข้าสู่ระบบ</button><div class="note">ลืมรหัสผ่านหรือยังไม่มีบัญชี กรุณาติดต่อผู้ดูแลระบบ</div></form></div>';
+ if(msg)txt('pe',msg);
+ $('eye').onclick=()=>{const i=$('lp');i.type=i.type=='password'?'text':'password';$('eye').textContent=i.type=='password'?'แสดง':'ซ่อน';i.focus()};
+ $('pf').onsubmit=async e=>{e.preventDefault();const u=$('lu_').value.trim(),p=$('lp').value;if(!u||!p){txt('pe','กรุณาใส่ชื่อผู้ใช้และรหัสผ่าน');return}
+  $('pb').disabled=true;$('pb').textContent='กำลังตรวจสอบ…';txt('pe','');
+  try{const r=await rpc('login',{u,pw:p});if(!r){txt('pe','ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ตัวพิมพ์เล็ก-ใหญ่ของรหัสผ่านต้องตรงกัน)');$('lp').select()}
+   else{tok=r.token;setMe(r);try{sessionStorage.setItem('tbt',tok)}catch(x){}st.tab=st.tab||'dash';render();load();return}}
+  catch(x){txt('pe',x.message)}
   $('pb').disabled=false;$('pb').textContent='เข้าสู่ระบบ'};
- $('pin').focus()}
-function logout(){pass='';admin=false;R=[];loaded=false;sel.clear();try{sessionStorage.removeItem('tbp')}catch(x){}gate()}
-async function load(){if(!pass)return;try{const d=await rpc('get_patients',{p:pass});loaded=true;loadErr='';
+ $('lu_').focus()}
+function setMe(r){me={username:r.username,display_name:r.display_name,role:r.role};admin=r.role=='admin'}
+function reset(){const t=$('toast');if(t)t.remove();tok='';me=null;admin=false;R=[];loaded=false;USERS=null;LOG=null;sel.clear();try{sessionStorage.removeItem('tbt')}catch(x){}}
+function expire(m){if(!tok)return;reset();gate(m)}
+function logout(){const t=tok;reset();gate();if(t)rpc('logout',{tok:t}).catch(()=>{})}
+async function load(){if(!tok)return;try{const d=await rpc('get_patients',{tok});loaded=true;loadErr='';
   R=(d||[]).map(x=>Object.assign({},x,{dc:x.dc||'',name:x.name||'',address:x.address||''}));
   R.sort((a,b)=>{const x=num(a.no),y=num(b.no);return x[0]-y[0]||x[1]-y[1]});
   U=[...new Set(U0.concat(R.map(r=>r.unit).filter(Boolean)))];upd=new Date();
   const ids=new Set(R.map(r=>r.id));sel.forEach(i=>ids.has(i)||sel.delete(i));
-  if(!$('fm'))render()}catch(e){loadErr='โหลดข้อมูลไม่สำเร็จ: '+e.message;if(!$('fm'))render()}}
+  if(!modalOpen()&&st.tab!='set')render()}catch(e){if(!tok)return;loadErr='โหลดข้อมูลไม่สำเร็จ: '+e.message;if(!modalOpen()&&st.tab!='set')render()}}
 
 // ---------- กราฟ ----------
 function bars(en,col,pct){const tot=en.reduce((a,e)=>a+e[1],0),m=Math.max(1,...en.map(e=>e[1]));
@@ -160,31 +191,32 @@ const cnt=(d,f,vals)=>vals.map(v=>[v,d.filter(r=>f(r)==v).length]);
 
 // ---------- หน้าจอ ----------
 function render(){
- if(!pass)return gate();
+ if(!tok)return gate();
+ if(st.tab=='set'&&!me)st.tab='dash';
  const d=scope(),yrs=[...new Set(R.map(r=>fy(r.date)).filter(Boolean))].sort();
  let h='<header><div class="wrap"><div class="hd"><div class="brand"><div class="logo">'+LOGO+'</div><div><h1>ระบบติดตามผู้ป่วยวัณโรค</h1><div>คลินิกวัณโรค รพช.ศรีสาคร</div></div></div>'+
-  '<div class="who"><span class="badge">'+(admin?'แอดมิน · แก้ไขได้':'ผู้ชม · ดูอย่างเดียว')+'</span>'+(admin?'<button class="p" id="addB" style="background:#fff;color:#0f5f58;border-color:#fff">+ เพิ่มผู้ป่วย</button>':'')+'<button id="lo">ออกจากระบบ</button></div></div>'+
-  '<nav>'+TABS.map(t=>'<button data-tab="'+t[0]+'" class="'+(st.tab==t[0]?'on':'')+'">'+t[1]+(t[0]=='unit'&&sel.size?' ('+sel.size+')':'')+'</button>').join('')+'</nav></div></header><main class="wrap">'+
-  '<div class="bar"><select id="fy" aria-label="ปีงบประมาณ">'+'<option value="all">ทุกปีงบประมาณ</option>'+yrs.map(y=>'<option '+(st.fy==y?'selected':'')+' value="'+y+'">ปีงบประมาณ '+y+'</option>').join('')+'</select>'+
+  '<div class="who"><span class="badge" title="'+esc(me.username)+'">'+esc(me.display_name||me.username)+' · '+(admin?'ผู้ดูแลระบบ':'ผู้ชม')+'</span>'+(admin?'<button class="p" id="addB" style="background:#fff;color:#0f5f58;border-color:#fff">+ เพิ่มผู้ป่วย</button>':'')+'<button id="lo">ออกจากระบบ</button></div></div>'+
+  '<nav>'+TABS.map(t=>'<button data-tab="'+t[0]+'" class="'+(st.tab==t[0]?'on':'')+'">'+t[1]+(t[0]=='unit'&&sel.size?' ('+sel.size+')':'')+'</button>').join('')+'</nav></div></header><main class="wrap">';
+ if(st.tab!='set')h+='<div class="bar"><select id="fy" aria-label="ปีงบประมาณ">'+'<option value="all">ทุกปีงบประมาณ</option>'+yrs.map(y=>'<option '+(st.fy==y?'selected':'')+' value="'+y+'">ปีงบประมาณ '+y+'</option>').join('')+'</select>'+
   '<select id="q" aria-label="ไตรมาส"><option value="all">ทุกไตรมาส</option>'+[1,2,3,4].map(i=>'<option '+(st.q==i?'selected':'')+' value="'+i+'">ไตรมาส '+i+' ('+QN[i-1]+')</option>').join('')+'</select>'+
   '<button id="rf" title="โหลดข้อมูลล่าสุด">↻ รีเฟรช</button><span class="note">'+(upd?'ข้อมูล ณ '+upd.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.':'')+'</span></div>'+
   (loadErr?'<div class="msg">'+esc(loadErr)+'</div>':'');
- if(!loaded&&!loadErr)h+='<div class="card note">กำลังโหลดข้อมูล…</div>';
+ if(st.tab=='set')h+=setView();
+ else if(!loaded&&!loadErr)h+='<div class="card note">กำลังโหลดข้อมูล…</div>';
  else if(st.tab=='dash')h+=dash(d);
  else if(st.tab=='unit')h+=unitView(d);
  else h+=listView(d);
  h+='</main><footer>ข้อมูลส่วนบุคคลของผู้ป่วย ใช้เพื่อการดูแลรักษาเท่านั้น ห้ามเผยแพร่ · ปีงบประมาณ: ไตรมาส 1 = ต.ค.–ธ.ค.</footer>';
- const y=scrollY;$('app').innerHTML=h;scrollTo(0,y);bind(d);const c=document.querySelector('.chip.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'})}
+ const y=scrollY;$('app').innerHTML=h;scrollTo(0,y);bind(d);if(st.tab=='set')bindSet();const c=document.querySelector('.chip.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'})}
 
 function dash(d){
  const tr=d.length,on=d.filter(r=>r.status==S[0]).length,out=tr-on,ok=d.filter(r=>r.status==S[1]||r.status==S[2]).length;
  const sm=k=>d.reduce((x,r)=>x+(+r[k]||0),0),ct=sm('cn'),xd=sm('xd'),xr=sm('xr'),xp=sm('xp');
- const hk=d.filter(r=>r.hiv==HL[0]||r.hiv==HL[1]).length,vk=d.filter(r=>r.vis==VL[0]).length,vn=d.filter(r=>r.vis==VL[1]).length,vo=d.filter(r=>r.vis==VL[2]).length;
+ const hk=d.filter(r=>r.hiv==HL[0]||r.hiv==HL[1]).length,vk=d.filter(r=>r.vis==VL[0]).length,vn=d.filter(r=>r.vis==VL[1]).length;
  const K=(t,v,s,c)=>'<div class="kpi"><span>'+t+'</span><b'+(c?' style="color:var(--'+c+')"':'')+'>'+v+'</b>'+(s?'<span>'+s+'</span>':'')+'</div>';
  const dY=R.filter(r=>st.fy=='all'||fy(r.date)==st.fy);
  let h='<div class="kpis">'+K('ผู้ป่วยขึ้นทะเบียน',tr,'ราย')+K('กำลังรักษาอยู่',on,'ราย','warn')+K('อัตรารักษาสำเร็จ',pc(ok,out)+'%','หาย+ครบ '+ok+' จากจำหน่าย '+out+' ราย','ok')+K('เยี่ยมบ้านแล้ว',pc(vk,vk+vn)+'%',vk+' จาก '+(vk+vn)+' รายในพื้นที่')+
   K('ทราบผล HIV',pc(hk,tr)+'%',hk+' จาก '+tr+' ราย')+K('ผู้สัมผัสร่วมบ้าน',ct,'ราย · เป้าหมาย '+tr*3+' ('+pc(ct,tr*3)+'%)')+K('ผู้สัมผัสได้ X-ray',pc(xd,ct)+'%',xd+' จาก '+ct+' ราย')+'</div>';
- // ตารางสรุปตามหน่วยบริการ
  h+='<div class="card"><h2>สรุปตามหน่วยบริการ</h2><div class="scroll"><table><thead><tr><th>หน่วยบริการ</th><th class="n">ขึ้นทะเบียน</th><th class="n">กำลังรักษา</th><th class="n">รักษาสำเร็จ</th><th class="n">เยี่ยมบ้าน</th><th class="n">ผู้สัมผัส / X-ray</th><th></th></tr></thead><tbody>'+
   U.map(u=>{const x=d.filter(r=>r.unit==u);if(!x.length)return '';const a=x.filter(r=>r.status==S[0]).length,o=x.length-a,k=x.filter(r=>r.status==S[1]||r.status==S[2]).length,v=x.filter(r=>r.vis==VL[0]).length,vv=x.filter(r=>r.vis!=VL[2]).length,c=x.reduce((s,r)=>s+(+r.cn||0),0),xx=x.reduce((s,r)=>s+(+r.xd||0),0);
    return '<tr><td><b>'+esc(u)+'</b></td><td class="n">'+x.length+'</td><td class="n">'+(a?'<span class="tag s0">'+a+'</span>':'0')+'</td><td class="n">'+(o?pc(k,o)+'%':'-')+'</td><td class="n">'+(vv?pc(v,vv)+'%':'-')+'</td><td class="n">'+c+' / '+xx+'</td><td><button class="sm" data-go="'+esc(u)+'">ดูรายชื่อ</button></td></tr>'}).join('')+'</tbody></table></div></div>';
@@ -215,10 +247,14 @@ function unitView(d){const L=unitRows(d),base=d.filter(r=>stOK(r,st.fs)&&hit(r,s
  return h}
 
 function listView(d){const L=d.filter(r=>(st.lu=='all'||r.unit==st.lu)&&stOK(r,st.ls)&&hit(r,st.find));
- return '<div class="bar"><select id="lu" aria-label="หน่วยบริการ">'+opts(U,st.lu,'ทุกหน่วยบริการ')+'</select><select id="ls" aria-label="สถานะ">'+opts(['จำหน่ายแล้ว'].concat(S),st.ls,'ทุกสถานะ')+'</select><input class="grow" type="search" id="find" placeholder="ค้นหาชื่อ ที่อยู่ หรือเลขทะเบียน" value="'+esc(st.find)+'"><button id="cp">คัดลอกตาราง (CSV)</button><span class="note" id="cpm"></span></div>'+
+ return '<div class="bar"><select id="lu" aria-label="หน่วยบริการ">'+opts(U,st.lu,'ทุกหน่วยบริการ')+'</select><select id="ls" aria-label="สถานะ">'+opts(['จำหน่ายแล้ว'].concat(S),st.ls,'ทุกสถานะ')+'</select><input class="grow" type="search" id="find" placeholder="ค้นหาชื่อ ที่อยู่ หรือเลขทะเบียน" value="'+esc(st.find)+'"><button id="cp">คัดลอกตาราง</button><button id="dlc">ดาวน์โหลด CSV</button>'+(admin?'<button id="imB">นำเข้า Excel</button>':'')+'<span class="note" id="cpm"></span></div>'+
   '<div class="card" style="padding:0"><div class="scroll" style="max-height:75vh"><table><thead><tr><th>เลขทะเบียน</th><th>ชื่อ-สกุล</th><th>ที่อยู่</th><th>หน่วยบริการ</th><th>ขึ้นทะเบียน</th><th>ประเภท</th><th>สถานะ</th><th>จำหน่าย</th><th class="n">ผู้สัมผัส</th><th class="n">X-ray</th><th>HIV</th><th>เยี่ยมบ้าน</th>'+(admin?'<th></th>':'')+'</tr></thead><tbody>'+
   L.slice().reverse().map(r=>'<tr><td style="white-space:nowrap">'+esc(r.no)+'</td><td>'+esc(r.name)+'</td><td style="min-width:180px">'+esc(r.address)+'</td><td style="white-space:nowrap">'+esc(r.unit)+'</td><td style="white-space:nowrap">'+thd(r.date)+'</td><td style="white-space:nowrap">'+esc(r.type)+'</td><td>'+tag(r.status)+'</td><td style="white-space:nowrap">'+thd(r.dc)+'</td><td class="n">'+(+r.cn||0)+'</td><td class="n">'+(+r.xd||0)+'</td><td style="white-space:nowrap">'+esc(r.hiv)+'</td><td style="white-space:nowrap">'+esc(r.vis)+'</td>'+(admin?'<td><button class="sm" data-ed="'+esc(r.id)+'">แก้ไข</button></td>':'')+'</tr>').join('')+
   '</tbody></table></div></div><div class="note" style="margin-top:8px">'+L.length+' ราย</div>'}
+const listRows=d=>d.filter(r=>(st.lu=='all'||r.unit==st.lu)&&stOK(r,st.ls)&&hit(r,st.find));
+const CH=['เลขทะเบียน','ชื่อ-สกุล','ที่อยู่','หน่วยบริการ','วันขึ้นทะเบียน','ประเภท','สถานะ','วันจำหน่าย','ผู้สัมผัส','X-ray แล้ว','ไม่ยินยอม X-ray','ยังไม่ได้ X-ray','HIV','เยี่ยมบ้าน'];
+const csv=L=>{const c=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';return [CH].concat(L.map(r=>[r.no,r.name,r.address,r.unit,r.date,r.type,r.status,r.dc,r.cn,r.xd,r.xr,r.xp,r.hiv,r.vis])).map(a=>a.map(c).join(',')).join('\r\n')};
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 function bind(d){
  const ch=(id,k)=>{const e=$(id);if(e)e.onchange=()=>{st[k||id]=e.value;save();render()}};
@@ -231,18 +267,16 @@ function bind(d){
  document.querySelectorAll('[data-gu]').forEach(c=>c.onchange=()=>{unitRows(d).filter(r=>r.unit==c.dataset.gu).forEach(r=>c.checked?sel.add(r.id):sel.delete(r.id));render()});
  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>openForm(b.dataset.ed));
  if($('addB'))$('addB').onclick=()=>openForm(null);
- $('lo').onclick=logout;$('rf').onclick=load;
+ $('lo').onclick=logout;if($('rf'))$('rf').onclick=load;
  if($('sa'))$('sa').onclick=()=>{unitRows(d).forEach(r=>sel.add(r.id));render()};
  if($('sn'))$('sn').onclick=()=>{sel.clear();render()};
- if($('sc'))$('sc').onclick=()=>{const g=picked();const txt=g.map(([u,L])=>u+' ('+L.length+' ราย)\n'+L.map((r,i)=>(i+1)+'. '+(r.name||'-')+' ('+r.no+', '+r.status+')\n   ที่อยู่: '+(r.address||'-')).join('\n')).join('\n\n');
-  copy(txt,'sm')};
+ if($('sc'))$('sc').onclick=()=>{const g=picked();copy(g.map(([u,L])=>u+' ('+L.length+' ราย)\n'+L.map((r,i)=>(i+1)+'. '+(r.name||'-')+' ('+r.no+', '+r.status+')\n   ที่อยู่: '+(r.address||'-')).join('\n')).join('\n\n'),'sm')};
  if($('sp'))$('sp').onclick=()=>printList(sel.size?picked():groupsOf(unitRows(d)));
- if($('cp'))$('cp').onclick=()=>{const L=d.filter(r=>(st.lu=='all'||r.unit==st.lu)&&stOK(r,st.ls)&&hit(r,st.find));
-  const H=['เลขทะเบียน','ชื่อ-สกุล','ที่อยู่','หน่วยบริการ','วันขึ้นทะเบียน','ประเภท','สถานะ','วันจำหน่าย','ผู้สัมผัส','X-ray แล้ว','ไม่ยินยอม X-ray','ยังไม่ได้ X-ray','HIV','เยี่ยมบ้าน'];
-  const c=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  copy([H].concat(L.map(r=>[r.no,r.name,r.address,r.unit,r.date,r.type,r.status,r.dc,r.cn,r.xd,r.xr,r.xp,r.hiv,r.vis])).map(a=>a.map(c).join(',')).join('\n'),'cpm')};
+ if($('cp'))$('cp').onclick=()=>copy(csv(listRows(d)),'cpm');
+ if($('dlc'))$('dlc').onclick=()=>download('ทะเบียนวัณโรค_'+today()+'.csv',csv(listRows(d)));
+ if($('imB'))$('imB').onclick=pickFile;
  if(st.draft&&!$('fm'))showForm()}
-function copy(txt,id){navigator.clipboard.writeText(txt).then(()=>$(id).textContent='คัดลอกแล้ว วางใน LINE/Word/Excel ได้',()=>$(id).textContent='คัดลอกไม่สำเร็จ')}
+function copy(t,id){navigator.clipboard.writeText(t).then(()=>txt(id,'คัดลอกแล้ว วางใน LINE/Word/Excel ได้'),()=>txt(id,'คัดลอกไม่สำเร็จ'))}
 const groupsOf=L=>U.map(u=>[u,L.filter(r=>r.unit==u)]).filter(g=>g[1].length);
 const picked=()=>groupsOf(R.filter(r=>sel.has(r.id)));
 function printList(g){if(!g.length)return;
@@ -251,7 +285,7 @@ function printList(g){if(!g.length)return;
   L.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.no)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.address)+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.vis)+'</td><td></td></tr>').join('')+'</tbody></table>').join('');
  window.print()}
 
-// ---------- ฟอร์มแอดมิน ----------
+// ---------- ฟอร์มผู้ป่วย (ผู้ดูแลระบบ) ----------
 function nextNo(date){const y=fy(date)%100;let mx=0;R.forEach(r=>{const n=num(r.no);if(n[0]==y)mx=Math.max(mx,n[1])});return 'TB '+(mx+1)+'-'+y}
 function openForm(id){const r=id?R.find(x=>x.id==id):null;pend=false;st.eid=id;
  st.draft=r?{no:r.no,name:r.name,address:r.address,date:r.date,unit:r.unit,type:r.type,status:r.status,dc:r.dc||'',cn:+r.cn||0,xd:+r.xd||0,xr:+r.xr||0,hiv:r.hiv,vis:r.vis}
@@ -270,13 +304,15 @@ function showForm(){const f=st.draft,ed=st.eid;
  $('fm').oninput=$('fm').onchange=e=>{const k=e.target.id.slice(2);if(k in f){f[k]=e.target.value;if(k=='date'&&!ed)$('f_no').value=f.no=nextNo(f.date)}xp()};
  $('cc').onclick=close;
  if($('dl'))$('dl').onclick=async()=>{if(!pend){pend=true;$('dl').textContent='กดอีกครั้งเพื่อยืนยันการลบ';return}
-  try{await rpc('delete_patient',{p:pass,v_id:ed});sel.delete(ed);close();load()}catch(e){$('fe').textContent='ลบไม่สำเร็จ: '+e.message}};
- $('fm').onsubmit=async e=>{e.preventDefault();if(saving)return;const m=validate(f,ed);if(m){$('fe').textContent=m;return}
-  const no=norm(f.no),o={id:ed||idOf(no),no,name:f.name.trim(),address:f.address.trim(),date:f.date,unit:f.unit,type:f.type,status:f.status,dc:f.status==S[0]?'':f.dc,cn:+f.cn||0,xd:+f.xd||0,xr:+f.xr||0,hiv:f.hiv,vis:f.vis};
-  o.xp=o.cn-o.xd-o.xr;saving=true;$('sv').textContent='กำลังบันทึก…';
-  try{await rpc('save_patient',{p:pass,r:o,is_new:!ed});saving=false;close();load()}catch(x){saving=false;$('sv').textContent='บันทึก';$('fe').textContent='บันทึกไม่สำเร็จ: '+x.message}};
+  try{const lid=await rpc('delete_patient',{tok,v_id:ed});sel.delete(ed);LOG=null;close();load();toast('ลบ '+f.no+' แล้ว',()=>rpc('undo_change',{tok,lid}))}catch(e){txt('fe','ลบไม่สำเร็จ: '+e.message)}};
+ $('fm').onsubmit=async e=>{e.preventDefault();if(saving)return;const m=validate(f,ed);if(m){txt('fe',m);return}
+  const no=norm(f.no),o=rec(Object.assign({},f,{id:ed||idOf(no),no}));
+  saving=true;$('sv').textContent='กำลังบันทึก…';
+  try{const lid=await rpc('save_patient',{tok,r:o,is_new:!ed});saving=false;LOG=null;close();load();toast((ed?'บันทึกการแก้ไข ':'เพิ่ม ')+no+' แล้ว',lid?()=>rpc('undo_change',{tok,lid}):null)}
+  catch(x){saving=false;$('sv').textContent='บันทึก';txt('fe','บันทึกไม่สำเร็จ: '+x.message)}};
  $('f_name').focus()}
-const norm=no=>no.trim().replace(/\s*-\s*/,'-').replace(/^tb\s*/i,'TB ');
+const rec=f=>{const o={id:f.id,no:f.no,name:sp(f.name),address:sp(f.address),date:f.date,unit:sp(f.unit),type:f.type,status:f.status,dc:f.status==S[0]?'':(f.dc||''),cn:+f.cn||0,xd:+f.xd||0,xr:+f.xr||0,hiv:f.hiv,vis:f.vis};o.xp=o.cn-o.xd-o.xr;return o};
+const norm=no=>String(no||'').trim().replace(/\s*-\s*/,'-').replace(/^tb\s*/i,'TB ');
 const idOf=no=>{const n=num(no);return 'tb-'+n[0]+'-'+n[1]};
 function validate(f,ed){const no=norm(f.no);
  if(!/^TB \d+-\d{2}$/.test(no))return 'เลขทะเบียนต้องเป็นรูปแบบ "TB 12-70"';
@@ -284,16 +320,181 @@ function validate(f,ed){const no=norm(f.no);
  if(f.date>today())return 'วันที่ขึ้นทะเบียนอยู่ในอนาคต';
  if(num(no)[0]!=fy(f.date)%100)return 'เลขท้ายทะเบียน (-'+num(no)[0]+') ไม่ตรงกับปีงบประมาณของวันที่ขึ้นทะเบียน ('+fy(f.date)+')';
  if(!ed&&R.some(r=>idOf(r.no)==idOf(no)))return 'เลขทะเบียน '+no+' มีอยู่แล้ว';
+ if(!sp(f.unit))return 'กรุณาระบุหน่วยบริการ';
  if(f.status!=S[0]){if(!ym(f.dc))return 'ผู้ป่วยที่จำหน่ายแล้วต้องมีวันที่จำหน่าย';if(f.dc<f.date)return 'วันที่จำหน่ายต้องไม่ก่อนวันขึ้นทะเบียน'}
  for(const k of['cn','xd','xr'])if(!/^\d+$/.test(String(f[k]).trim()))return 'จำนวนผู้สัมผัสต้องเป็นเลขจำนวนเต็มตั้งแต่ 0';
  if(+f.xd+ +f.xr>+f.cn)return 'X-ray แล้ว + ไม่ยินยอม ต้องไม่เกินจำนวนผู้สัมผัส';
  return ''}
 function close(){st.draft=null;st.eid=null;pend=false;$('modal').innerHTML='';render()}
-addEventListener('keydown',e=>{if(e.key=='Escape'&&$('fm'))close()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&modalOpen()&&!saving)close()});
+
+// ---------- อ่านไฟล์ Excel (.xlsx) / CSV ----------
+async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
+ let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw new Error('ไฟล์นี้ไม่ใช่ไฟล์ Excel (.xlsx)');
+ const n=dv.getUint16(e+10,true),F={};let p=dv.getUint32(e+16,true);
+ for(let i=0;i<n;i++){if(dv.getUint32(p,true)!=0x02014b50)throw new Error('ไฟล์ Excel เสียหาย');
+  const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+  F[td.decode(u.subarray(p+46,p+46+nl))]={m,cs,off};p+=46+nl+xl+cl}
+ return async name=>{const f=F[name];if(!f)return null;const s=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),d=u.subarray(s,s+f.cs);
+  if(f.m==0)return td.decode(d);if(f.m!=8)throw new Error('รูปแบบการบีบอัดไฟล์ไม่รองรับ');
+  if(typeof DecompressionStream=='undefined')throw new Error('เบราว์เซอร์นี้เก่าเกินไป กรุณาใช้ Chrome, Edge หรือ Safari รุ่นใหม่');
+  return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}}
+const X=s=>new DOMParser().parseFromString(s,'application/xml');
+const tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+async function readXlsx(buf){const get=await unzip(buf);
+ const wb=await get('xl/workbook.xml');if(!wb)throw new Error('ไม่พบข้อมูลชีตในไฟล์');
+ const rel=X(await get('xl/_rels/workbook.xml.rels')||'<r/>'),RM={};tags(rel,'Relationship').forEach(r=>RM[r.getAttribute('Id')]=r.getAttribute('Target'));
+ const ssx=await get('xl/sharedStrings.xml'),SS=ssx?tags(X(ssx),'si').map(si=>tags(si,'t').filter(t=>!tags(si,'rPh').some(ph=>ph.contains(t))).map(t=>t.textContent).join('')):[];
+ const out=[];
+ for(const sh of tags(X(wb),'sheet')){const rid=sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sh.getAttribute('r:id');let tg=RM[rid]||'';
+  tg=tg.startsWith('/')?tg.slice(1):'xl/'+tg.replace(/^\.\//,'');const x=await get(tg);if(!x)continue;const rows=[];
+  tags(X(x),'row').forEach(row=>{const a=[];let ci=0;tags(row,'c').forEach(c=>{const ref=c.getAttribute('r');if(ref){const L=/^[A-Z]+/.exec(ref)[0];ci=[...L].reduce((s,ch)=>s*26+ch.charCodeAt(0)-64,0)-1}
+    const t=c.getAttribute('t'),v=tags(c,'v')[0];let val='';
+    if(t=='s')val=v?SS[+v.textContent]||'':'';else if(t=='inlineStr')val=tags(c,'t').map(z=>z.textContent).join('');else if(t=='str'||t=='e'||t=='d')val=v?v.textContent:'';else if(t=='b')val=v?v.textContent=='1':'';else val=v&&v.textContent!==''?+v.textContent:'';
+    a[ci++]=val});rows.push(a)});
+  out.push({name:sh.getAttribute('name'),rows})}
+ return out}
+function readCsv(s){s=s.replace(/^\ufeff/,'');const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c=='"'){if(s[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&s[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f!==''||row.length){row.push(f);rows.push(row)}return [{name:'CSV',rows}]}
+
+// ---------- แปลงข้อมูลจากไฟล์ ----------
+const key=s=>String(s==null?'':s).toLowerCase().replace(/\s+/g,'');
+const AL={no:['ลำดับtb','เลขทะเบียน','เลขtb','เลขทะเบียนtb','tbno'],name:['ชื่อ-สกุล','ชื่อสกุล','ชื่อ'],address:['ที่อยู่'],house:['ที่อยู่บ้านเลขที่','บ้านเลขที่'],moo:['หมู่'],tambon:['ตำบล'],outside:['นอกเขต'],
+ unit:['หน่วยบริการ','เขต'],date:['วันที่ขึ้นทะเบียน','วันขึ้นทะเบียน'],dc:['วันที่จำหน่ายtb','วันที่จำหน่าย','วันจำหน่าย'],main:['สถานะการรักษา'],outcome:['จำหน่ายโดย'],status:['สถานะ','ผลการรักษา'],
+ type:['สถานะคนไข้tb','ประเภท','ประเภทผู้ป่วย'],hiv:['ตรวจhiv','hiv'],vis:['สถานะเยี่ยมบ้าน','เยี่ยมบ้าน'],cn:['ผู้สัมผัส','จำนวนผู้สัมผัส'],xd:['x-rayแล้ว'],xr:['ไม่ยินยอมx-ray'],xp:['ยังไม่ได้x-ray']};
+function colMap(hdr){const M={};hdr.forEach((h,i)=>{const k=key(h);for(const f in AL)if(!(f in M)&&AL[f].includes(k))M[f]=i});return M}
+function isoDate(v){if(v===''||v==null)return '';
+ if(typeof v=='number'){if(v<20000||v>80000)return null;const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
+ const s=String(v).trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s),y,mo,d;
+ if(m){y=+m[1];mo=+m[2];d=+m[3]}else if((m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(s))){d=+m[1];mo=+m[2];y=+m[3]}else if(/^\d{5}(\.\d+)?$/.test(s))return isoDate(+s);else return null;
+ if(y>2400)y-=543;if(mo<1||mo>12||d<1||d>31)return null;const o=y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');return ym(o)&&new Date(o).getUTCDate()==d?o:null}
+const pick=(L,v,rules)=>{const k=key(v);const ex=L.find(x=>key(x)==k);if(ex)return ex;for(const [t,i] of rules)if(t.some(w=>k.includes(w)))return L[i];return null};
+const nS=v=>pick(S,v,[[['กำลังรักษา'],0],[['cured','หาย'],1],[['complete','ครบ'],2],[['died','ตาย','เสียชีวิต'],3],[['transfer','โอนออก'],4],[['ขาดยา','default','lost'],5],[['mdr','เปลี่ยนสูตร'],6]]);
+const nT=v=>pick(T,v,[[['eptb','นอกปอด'],5],[['รับโอน','transferin'],3],[['ขาดยา'],4],[['relapse','กลับเป็นซ้ำ'],2],[['m-'],1],[['m+'],0]]);
+const nH=v=>pick(HL,v,[[['neg','ลบ'],0],[['เป็นhiv','positive','pos','บวก'],1],[['รอ'],3],[['ไม่ตรวจ','ไม่ได้ตรวจ'],2]]);
+const nV=v=>pick(VL,v,[[['ยังไม่'],1],[['ไม่อยู่'],2],[['แล้ว'],0]]);
+function parseBook(book){
+ let main=null,M=null,hr=0;
+ for(const sh of book){for(let i=0;i<Math.min(10,sh.rows.length);i++){const m=colMap(sh.rows[i]||[]);if('no' in m&&('date' in m||'name' in m)){main=sh;M=m;hr=i;break}}if(main)break}
+ if(!main)throw new Error('ไม่พบคอลัมน์ "ลำดับ TB" หรือ "เลขทะเบียน" ในไฟล์ (หัวตารางต้องอยู่ในแถวแรกๆ)');
+ let C=null;const cs=book.find(s=>s!==main&&/ผู้สัมผัส/.test(s.name));
+ if(cs&&cs.rows.length){const h=(cs.rows[0]||[]).map(key),ti=h.indexOf('tb'),xi=h.findIndex(k=>k.startsWith('ได้x-ray'));
+  if(ti>=0&&xi>=0){C={};cs.rows.slice(1).forEach(r=>{const no=norm(r[ti]);if(!/^TB \d+-\d{2}$/.test(no))return;const c=C[no]||(C[no]={cn:0,xd:0,xr:0,xp:0}),v=key(r[xi]);c.cn++;if(v.includes('เรียบร้อย')||v=='x-rayแล้ว')c.xd++;else if(v.includes('ไม่ยินยอม'))c.xr++;else c.xp++})}}
+ const g=(row,f)=>f in M?row[M[f]]:'';const has=(row,f)=>f in M&&row[M[f]]!==''&&row[M[f]]!=null&&sp(row[M[f]])!=='';
+ const out=[],errs=[],seen=new Set();
+ main.rows.slice(hr+1).forEach((row,i)=>{if(!row||!has(row,'no'))return;const ln=hr+i+2,no=norm(g(row,'no')),E=m=>errs.push('แถว '+ln+' ('+sp(g(row,'no'))+'): '+m);
+  if(!/^TB \d+-\d{2}$/.test(no))return E('เลขทะเบียนไม่ถูกต้อง');
+  if(seen.has(no))return E('เลขทะเบียนซ้ำในไฟล์');seen.add(no);
+  const ex=R.find(r=>r.no==no),f=ex?Object.assign({},ex):{no,name:'',address:'',date:'',unit:'',type:T[0],status:S[0],dc:'',cn:0,xd:0,xr:0,hiv:'รอตรวจ',vis:'ยังไม่ได้เยี่ยมบ้าน'};
+  let bad='';
+  if(has(row,'name'))f.name=sp(g(row,'name'));
+  if(has(row,'address'))f.address=sp(g(row,'address'));
+  else if('house' in M||'tambon' in M){const a=[];if(has(row,'house'))a.push(sp(g(row,'house')));if(has(row,'moo'))a.push('ม.'+sp(g(row,'moo')));if(has(row,'tambon'))a.push('ต.'+sp(g(row,'tambon')));if(has(row,'outside'))a.push(sp(g(row,'outside')));if(a.length)f.address=sp(a.join(' '))}
+  if(has(row,'unit'))f.unit=sp(g(row,'unit'));
+  for(const k of['date','dc'])if(has(row,k)){const v=isoDate(g(row,k));if(v===null)bad=bad||(FL[k]+'ไม่ถูกต้อง: '+g(row,k));else f[k]=v}
+  if(has(row,'main')){const v=key(g(row,'main'));if(v.includes('กำลัง'))f.status=S[0];else{const o=has(row,'outcome')?nS(g(row,'outcome')):null;if(!o||o==S[0])bad=bad||'จำหน่ายแล้วแต่ไม่ระบุผลการรักษา (คอลัมน์ "จำหน่ายโดย")';else f.status=o}}
+  else if(has(row,'status')){const v=nS(g(row,'status'));if(!v)bad=bad||('ไม่รู้จักสถานะ: '+g(row,'status'));else f.status=v}
+  if(has(row,'type')){const v=nT(g(row,'type'));if(!v)bad=bad||('ไม่รู้จักประเภทผู้ป่วย: '+g(row,'type'));else f.type=v}
+  if(has(row,'hiv')){const v=nH(g(row,'hiv'));if(!v)bad=bad||('ไม่รู้จักค่า HIV: '+g(row,'hiv'));else f.hiv=v}
+  if(has(row,'vis')){const v=nV(g(row,'vis'));if(!v)bad=bad||('ไม่รู้จักค่าเยี่ยมบ้าน: '+g(row,'vis'));else f.vis=v}
+  if(C){const c=C[no]||{cn:0,xd:0,xr:0};f.cn=c.cn;f.xd=c.xd;f.xr=c.xr}
+  else for(const k of['cn','xd','xr'])if(has(row,k)){const v=+g(row,k);if(!Number.isInteger(v)||v<0)bad=bad||(FL[k]+'ต้องเป็นจำนวนเต็ม');else f[k]=v}
+  if(f.status==S[0])f.dc='';
+  if(bad)return E(bad);
+  const m=validate(f,1);if(m)return E(m);
+  const o=rec(Object.assign(f,{id:ex?ex.id:idOf(no),no}));
+  const ch=ex?Object.keys(FL).filter(k=>String(o[k]??'')!=String(ex[k]??'')):null;
+  out.push({o,ex,ch})});
+ return {rows:out,errs,contacts:!!C,sheet:main.name}}
+
+// ---------- นำเข้า ----------
+function pickFile(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv';i.onchange=()=>i.files[0]&&importFile(i.files[0]);i.click()}
+async function importFile(file){
+ $('modal').innerHTML='<div class="ov"><div class="dlg"><h2>นำเข้าข้อมูลจากไฟล์</h2><div class="note">กำลังอ่านไฟล์ '+esc(file.name)+'…</div></div></div>';
+ let P;try{if(file.size>15e6)throw new Error('ไฟล์ใหญ่เกิน 15 MB');const buf=await file.arrayBuffer();
+  const book=/\.csv$/i.test(file.name)?readCsv(new TextDecoder().decode(buf)):await readXlsx(buf);P=parseBook(book)}
+ catch(e){$('modal').innerHTML='<div class="ov"><div class="dlg"><h2>นำเข้าข้อมูลจากไฟล์</h2><div class="err">อ่านไฟล์ไม่สำเร็จ: '+esc(e.message)+'</div><button id="cc">ปิด</button></div></div>';$('cc').onclick=close;return}
+ const nw=P.rows.filter(x=>!x.ex),chg=P.rows.filter(x=>x.ex&&x.ch.length),same=P.rows.length-nw.length-chg.length,go=nw.concat(chg);
+ const dv=(k,a,b)=>'<span>'+esc(FL[k])+': <del>'+esc(k=='date'||k=='dc'?thd(a):a)+'</del> → <ins>'+esc(k=='date'||k=='dc'?thd(b):b)+'</ins></span>';
+ const list=go.slice(0,300).map(x=>'<li><div class="w"><b>'+esc(x.o.no)+'</b> '+esc(x.o.name)+' <span class="tag '+(x.ex?'s4':'s1')+'">'+(x.ex?'แก้ไข':'เพิ่มใหม่')+'</span><div class="dif">'+(x.ex?x.ch.map(k=>dv(k,x.ex[k],x.o[k])).join(' · '):esc(x.o.unit+' · '+thd(x.o.date)+' · '+x.o.status))+'</div></div></li>').join('');
+ $('modal').innerHTML='<div class="ov"><div class="dlg"><h2>ตรวจสอบก่อนนำเข้า</h2><div class="note">ไฟล์ '+esc(file.name)+' · ชีต "'+esc(P.sheet)+'"'+(P.contacts?' · นับผู้สัมผัสจากชีตผู้สัมผัสร่วมบ้าน':'')+'</div>'+
+  '<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div class="kpi"><span>เพิ่มใหม่</span><b style="color:var(--ok)">'+nw.length+'</b></div><div class="kpi"><span>แก้ไข</span><b style="color:var(--warn)">'+chg.length+'</b></div><div class="kpi"><span>ไม่เปลี่ยนแปลง</span><b style="color:var(--gr)">'+same+'</b></div><div class="kpi"><span>มีปัญหา (ข้าม)</span><b style="color:var(--bad)">'+P.errs.length+'</b></div></div>'+
+  (P.errs.length?'<details style="margin-top:10px"'+(go.length?'':' open')+'><summary>ดูแถวที่มีปัญหา ('+P.errs.length+')</summary><ul class="dif" style="color:var(--bad)">'+P.errs.slice(0,200).map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul></details>':'')+
+  (go.length?'<h3 style="margin-top:14px">รายการที่จะเปลี่ยนแปลง</h3><ul class="log">'+list+'</ul>'+(go.length>300?'<div class="note">…และอีก '+(go.length-300)+' รายการ</div>':''):'<div class="card note">ไม่มีข้อมูลที่ต้องเปลี่ยนแปลง</div>')+
+  '<div class="note" style="margin-top:10px">ช่องที่ว่างในไฟล์จะไม่ลบข้อมูลเดิม · นำเข้าแล้วกด "ย้อนกลับ" ได้ทั้งชุด</div><div class="err" id="fe" role="alert"></div><div class="bar" style="margin:0">'+(go.length?'<button class="p" id="ok">ยืนยันนำเข้า '+go.length+' รายการ</button>':'')+'<button id="cc">ยกเลิก</button></div></div></div>';
+ $('cc').onclick=close;
+ if($('ok'))$('ok').onclick=async()=>{if(saving)return;saving=true;$('ok').disabled=true;$('ok').textContent='กำลังนำเข้า…';
+  try{const r=await rpc('import_patients',{tok,rows:go.map(x=>x.o)});saving=false;LOG=null;close();load();
+   toast('นำเข้าแล้ว: เพิ่ม '+r.inserted+' · แก้ไข '+r.updated+' รายการ',(r.inserted+r.updated)?()=>rpc('undo_batch',{tok,b:r.batch}):null)}
+  catch(e){saving=false;$('ok').disabled=false;$('ok').textContent='ยืนยันนำเข้า '+go.length+' รายการ';txt('fe','นำเข้าไม่สำเร็จ (ยังไม่มีข้อมูลใดถูกเปลี่ยน): '+e.message)}}}
+
+// ---------- ตั้งค่า ----------
+function setView(){
+ let h='<div class="card"><h2>บัญชีของฉัน</h2><div class="note">ชื่อผู้ใช้: <b>'+esc(me.username)+'</b> · ชื่อที่แสดง: '+esc(me.display_name||'-')+' · สิทธิ์: '+(admin?'ผู้ดูแลระบบ':'ผู้ชม (ดูอย่างเดียว)')+'</div>'+
+  '<form id="cpf" class="f" style="margin-top:12px" autocomplete="off"><input type="text" autocomplete="username" value="'+esc(me.username)+'" hidden><label>รหัสผ่านเดิม<input id="op" type="password" autocomplete="current-password"></label><label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)<input id="np" type="password" autocomplete="new-password" minlength="8"></label><label>ยืนยันรหัสผ่านใหม่<input id="np2" type="password" autocomplete="new-password"></label><div style="align-self:end"><button class="p" id="cpb">เปลี่ยนรหัสผ่าน</button></div></form><div class="err" id="cpe" role="alert"></div></div>';
+ if(!admin)return h+'<div class="card note">การจัดการผู้ใช้ การนำเข้าข้อมูล และประวัติการแก้ไข สำหรับผู้ดูแลระบบเท่านั้น</div>';
+ h+='<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ผู้ใช้งาน</h2><button class="p" id="nu">+ เพิ่มผู้ใช้</button></div><div class="note" style="margin:6px 0 10px">ผู้ดูแลระบบกำหนดชื่อผู้ใช้ (แนะนำให้ใช้อีเมล) และรหัสผ่านให้แต่ละคน · ผู้ชมดูข้อมูลได้อย่างเดียว · ผู้ดูแลระบบแก้ไขได้</div>';
+ if(!USERS)h+='<div class="note">กำลังโหลด…</div>';
+ else h+='<div class="scroll"><table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อที่แสดง</th><th>สิทธิ์</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th></th></tr></thead><tbody>'+USERS.map(u=>'<tr><td>'+esc(u.username)+(u.username==me.username?' <span class="note">(คุณ)</span>':'')+'</td><td>'+esc(u.display_name)+'</td><td>'+(u.role=='admin'?'<span class="tag s6">ผู้ดูแลระบบ</span>':'<span class="tag s4">ผู้ชม</span>')+'</td><td>'+(u.active?'<span class="tag s1">ใช้งาน</span>':'<span class="tag s3">ปิดใช้งาน</span>')+'</td><td style="white-space:nowrap">'+tht(u.last_login)+'</td><td><button class="sm" data-us="'+esc(u.id)+'">แก้ไข</button></td></tr>').join('')+'</tbody></table></div>';
+ h+='</div><div class="card"><h2>นำเข้าข้อมูลจาก Excel</h2><div class="drop" id="drop"><div>ลากไฟล์มาวางที่นี่ หรือ</div><button class="p" id="imB2">เลือกไฟล์ Excel (.xlsx) หรือ CSV</button>'+
+  '<div class="note">รองรับไฟล์ทะเบียน TB (ชีตแรกมีคอลัมน์ "ลำดับ TB" และชีต "ผู้สัมผัสร่วมบ้าน") หรือไฟล์ CSV ที่ดาวน์โหลดจากหน้า "ทะเบียนผู้ป่วย" · จับคู่ด้วยเลขทะเบียน: มีอยู่แล้วจะแก้ไข ไม่มีจะเพิ่มใหม่ · ตรวจสอบก่อนบันทึกทุกครั้ง</div></div></div>';
+ h+='<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ประวัติการแก้ไข และการย้อนกลับ</h2><button class="sm" id="lr">↻ โหลดใหม่</button></div><div class="note" style="margin:6px 0">ย้อนกลับได้ทั้งการเพิ่ม แก้ไข ลบ และการนำเข้าทั้งชุด · ถ้ารายการถูกแก้ไขต่อภายหลัง ให้ย้อนกลับรายการที่ใหม่กว่าก่อน</div><div class="err" id="lge" role="alert">'+esc(setMsg)+'</div>'+logView()+'</div>';
+ return h}
+function diffOf(l){const o=l.old,n=l.new,v=(k,x)=>k=='date'||k=='dc'?thd(x):(x==null?'':x);
+ if(o&&n)return Object.keys(FL).filter(k=>String(o[k]??'')!=String(n[k]??'')).map(k=>'<span>'+esc(FL[k])+': <del>'+esc(v(k,o[k]))+'</del> → <ins>'+esc(v(k,n[k]))+'</ins></span>').join(' · ');
+ const x=n||o;return esc([x.unit,thd(x.date),x.status].join(' · '))}
+const actName=l=>l.action=='undo'?(l.old&&l.new?'ย้อนกลับ (แก้คืน)':l.new?'ย้อนกลับ (กู้คืนรายการที่ลบ)':'ย้อนกลับ (ลบรายการที่เพิ่ม)'):l.action=='import'?(l.old?'นำเข้า (แก้ไข)':'นำเข้า (เพิ่ม)'):{insert:'เพิ่ม',update:'แก้ไข',delete:'ลบ'}[l.action]||l.action;
+function logView(){if(!LOG)return '<div class="note">กำลังโหลด…</div>';if(!LOG.length)return '<div class="note">ยังไม่มีประวัติการแก้ไข</div>';
+ const G=[];LOG.forEach(l=>{const g=G[G.length-1];if(l.batch&&g&&g.batch==l.batch)g.items.push(l);else G.push({batch:l.batch,items:[l]})});
+ const one=l=>{const x=l.new||l.old;return '<b>'+esc(x.no)+'</b> '+esc(x.name||'')+' <span class="tag '+(l.action=='undo'?'s6':l.old&&!l.new?'s3':!l.old?'s1':'s0')+'">'+actName(l)+'</span><div class="dif">'+diffOf(l)+'</div>'};
+ return '<ul class="log">'+G.map(g=>{const l=g.items[0],open=g.items.filter(i=>!i.undone_at).length,meta='<div class="m">'+tht(l.at)+' · '+esc(l.username||'-')+'</div>';
+  if(g.batch&&g.items.length>1){const im=l.action=='import';
+   return '<li class="'+(open?'':'done')+'"><div class="w">'+meta+'<b>'+(im?'นำเข้าจากไฟล์':'ย้อนกลับการนำเข้า')+' '+g.items.length+' รายการ</b>'+(open?'':' <span class="note">(ย้อนกลับแล้ว)</span>')+'<details><summary>ดูรายละเอียด</summary><ul class="log">'+g.items.map(i=>'<li class="'+(i.undone_at?'done':'')+'"><div class="w">'+one(i)+'</div></li>').join('')+'</ul></details></div>'+(open?'<button class="sm" data-ub="'+esc(g.batch)+'">ย้อนกลับทั้งชุด</button>':'')+'</li>'}
+  return '<li class="'+(l.undone_at?'done':'')+'"><div class="w">'+meta+one(l)+(l.undone_at?'<div class="m">ย้อนกลับแล้วโดย '+esc(l.undone_by||'-')+' · '+tht(l.undone_at)+'</div>':'')+'</div>'+(l.undone_at?'':'<button class="sm" data-ul="'+l.id+'">ย้อนกลับ</button>')+'</li>'}).join('')+'</ul>'+
+  (logMore?'<button id="lm" style="margin-top:10px">โหลดเพิ่ม</button>':'')}
+async function fetchSet(){if(!admin)return;try{const [u,l]=await Promise.all([rpc('list_users',{tok}),rpc('get_log',{tok,lim:100})]);USERS=u;LOG=l;logMore=l.length==100;setMsg=''}catch(e){setMsg='โหลดข้อมูลไม่สำเร็จ: '+e.message;USERS=USERS||[];LOG=LOG||[]}if(st.tab=='set'&&!modalOpen())render()}
+function bindSet(){
+ if(admin&&(!USERS||!LOG))fetchSet();
+ $('cpf').onsubmit=async e=>{e.preventDefault();const o=$('op').value,n=$('np').value;
+  if(n.length<8)return txt('cpe','รหัสผ่านใหม่ต้องยาวอย่างน้อย 8 ตัวอักษร');if(n!=$('np2').value)return txt('cpe','ยืนยันรหัสผ่านใหม่ไม่ตรงกัน');
+  $('cpb').disabled=true;try{await rpc('change_password',{tok,old_pw:o,new_pw:n});['op','np','np2'].forEach(i=>$(i).value='');txt('cpe','');toast('เปลี่ยนรหัสผ่านเรียบร้อย')}catch(x){txt('cpe',x.message)}$('cpb').disabled=false};
+ if(!admin)return;
+ $('nu').onclick=()=>userForm(null);
+ document.querySelectorAll('[data-us]').forEach(b=>b.onclick=()=>userForm(USERS.find(u=>u.id==b.dataset.us)));
+ $('imB2').onclick=pickFile;
+ const dz=$('drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');const f=e.dataTransfer.files[0];if(f)importFile(f)};
+ $('lr').onclick=()=>{LOG=null;USERS=null;render()};
+ if($('lm'))$('lm').onclick=async()=>{$('lm').disabled=true;try{const l=await rpc('get_log',{tok,lim:100,before:LOG[LOG.length-1].id});LOG=LOG.concat(l);logMore=l.length==100}catch(e){setMsg=e.message}render()};
+ const run=async(b,f)=>{b.disabled=true;b.textContent='กำลังย้อนกลับ…';try{await f();setMsg='';LOG=null;toast('ย้อนกลับเรียบร้อย');load()}catch(e){setMsg='ย้อนกลับไม่สำเร็จ: '+e.message;LOG=null}render()};
+ document.querySelectorAll('[data-ul]').forEach(b=>b.onclick=()=>run(b,()=>rpc('undo_change',{tok,lid:+b.dataset.ul})));
+ document.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>run(b,()=>rpc('undo_batch',{tok,b:b.dataset.ub})))}
+function genPw(){const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint32Array(10);crypto.getRandomValues(a);return [...a].map(x=>c[x%c.length]).join('')}
+function userForm(u){pend=false;const self=u&&u.username==me.username;
+ $('modal').innerHTML='<div class="ov"><form class="dlg" id="uf" novalidate autocomplete="off"><h2>'+(u?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้ใหม่')+'</h2><div class="f">'+
+  '<label class="wide">ชื่อผู้ใช้ (อีเมล หรือภาษาอังกฤษ/ตัวเลข ไม่มีช่องว่าง)<input id="u_n" type="text" value="'+esc(u?u.username:'')+'" autocapitalize="off" spellcheck="false" inputmode="email" maxlength="100"></label>'+
+  '<label class="wide">ชื่อที่แสดง (เช่น ชื่อ-สกุล ตำแหน่ง)<input id="u_d" type="text" value="'+esc(u?u.display_name:'')+'" maxlength="100"></label>'+
+  '<label>สิทธิ์<select id="u_r"'+(self?' disabled':'')+'><option value="view"'+(u&&u.role=='view'?' selected':'')+'>ผู้ชม (ดูอย่างเดียว)</option><option value="admin"'+(u&&u.role=='admin'?' selected':'')+'>ผู้ดูแลระบบ (แก้ไขได้)</option></select></label>'+
+  '<label>สถานะบัญชี<select id="u_a"'+(self?' disabled':'')+'><option value="1">ใช้งาน</option><option value="0"'+(u&&!u.active?' selected':'')+'>ปิดใช้งาน</option></select></label>'+
+  '<label class="wide">'+(u?'ตั้งรหัสผ่านใหม่ (เว้นว่างถ้าไม่เปลี่ยน)':'รหัสผ่าน (อย่างน้อย 8 ตัว)')+'<div class="row"><input id="u_p" type="text" autocomplete="new-password" style="flex:1" spellcheck="false"><button type="button" id="gp">สุ่มรหัส</button></div></label>'+
+  '</div><div class="note">แจ้งชื่อผู้ใช้และรหัสผ่านให้ผู้ใช้ทางช่องทางส่วนตัว · ผู้ใช้เปลี่ยนรหัสผ่านเองได้ที่เมนู "ตั้งค่า"</div><div class="err" id="ue" role="alert"></div>'+
+  '<div class="bar" style="justify-content:space-between;margin:0"><div class="bar" style="margin:0"><button class="p" id="us">บันทึก</button><button type="button" id="cc">ยกเลิก</button></div>'+(u&&!self?'<button type="button" class="x" id="ud">ลบผู้ใช้</button>':'')+'</div></form></div>';
+ $('cc').onclick=close;$('gp').onclick=()=>{$('u_p').value=genPw()};
+ if($('ud'))$('ud').onclick=async()=>{if(!pend){pend=true;$('ud').textContent='กดอีกครั้งเพื่อยืนยันการลบ';return}
+  try{await rpc('delete_user',{tok,v_id:u.id});USERS=null;close();toast('ลบผู้ใช้ '+u.username+' แล้ว')}catch(e){txt('ue',e.message)}};
+ $('uf').onsubmit=async e=>{e.preventDefault();if(saving)return;const n=$('u_n').value.trim().toLowerCase(),p=$('u_p').value;
+  if(!/^[a-z0-9._@+-]{3,100}$/.test(n))return txt('ue','ชื่อผู้ใช้ต้องเป็นอีเมลหรือตัวอักษรอังกฤษ/ตัวเลข 3–100 ตัว ไม่มีช่องว่าง');
+  if(!u&&!p)return txt('ue','กรุณากำหนดรหัสผ่าน');if(p&&p.length<8)return txt('ue','รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร');
+  saving=true;$('us').textContent='กำลังบันทึก…';
+  try{await rpc('save_user',{tok,u:{id:u?u.id:'',username:n,display_name:$('u_d').value.trim(),role:self?'admin':$('u_r').value,active:self?true:$('u_a').value=='1',password:p}});
+   saving=false;USERS=null;if(self){me.username=n;me.display_name=$('u_d').value.trim()}close();toast((u?'บันทึกผู้ใช้ ':'เพิ่มผู้ใช้ ')+n+' แล้ว'+(p?' · รหัสผ่าน: '+p:''))}
+  catch(x){saving=false;$('us').textContent='บันทึก';txt('ue',x.message)}};
+ $('u_n').focus()}
 
 // ---------- เริ่มต้น ----------
-try{pass=sessionStorage.getItem('tbp')||''}catch(e){}
-if(pass){rpc('login',{p:pass}).then(r=>{if(!r){logout();return}admin=r=='admin';render();load()},e=>{pass='';gate(e.message)})}else gate();
-setInterval(()=>{if(pass&&!document.hidden&&!$('fm'))load()},60000);
+try{tok=sessionStorage.getItem('tbt')||''}catch(e){}
+if(tok){rpc('me',{tok}).then(r=>{setMe(r);render();load()},e=>{if(tok){reset();gate(e.code=='28000'?'':e.message)}})}else gate();
+setInterval(()=>{if(tok&&me&&!document.hidden&&!modalOpen())load()},60000);
 }
 </script></body></html>
