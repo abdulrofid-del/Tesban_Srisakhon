@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Sarabun","Not
 header{background:var(--band);color:#fff;padding-top:env(safe-area-inset-top,0px)}
 .hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 0 12px}
 .brand{display:flex;gap:12px;align-items:center}
-.logo{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+.logo{width:48px;height:48px;display:grid;place-items:center;flex:none}
 .brand h1{font-size:clamp(19px,3.4vw,25px);line-height:1.15;margin:0;font-weight:700}
 .brand div div{font-size:14px;opacity:.85}
 .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -104,7 +104,7 @@ details summary{cursor:pointer;color:var(--pri);font-size:14px;margin-top:4px}
 .drop{border:2px dashed var(--bd);border-radius:14px;padding:18px;text-align:center;display:grid;gap:8px;place-items:center}
 .drop.on{border-color:var(--pri);background:var(--pri2)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-@media(max-width:640px){table{font-size:14px}.wrap{padding:0 12px}.hd{padding:10px 0}.logo{width:38px;height:38px}header button{min-height:38px;padding:4px 10px;font-size:15px}.badge{font-size:13px}nav button{padding:8px 12px}.bar{gap:6px}.bar button{min-height:40px;padding:6px 10px;font-size:15px}.bar select{flex:1 1 45%}}
+@media(max-width:640px){table{font-size:14px}.wrap{padding:0 12px}.hd{padding:10px 0}.logo{width:42px;height:42px}header button{min-height:38px;padding:4px 10px;font-size:15px}.badge{font-size:13px}nav button{padding:8px 12px}.bar{gap:6px}.bar button{min-height:40px;padding:6px 10px;font-size:15px}.bar select{flex:1 1 45%}}
 @media print{@page{size:A4;margin:12mm}body{background:#fff;color:#000}#app,#modal{display:none!important}#pr{display:block;font-size:12.5px;color:#000}
  #pr h1{font-size:18px;margin:0}#pr h2{font-size:15px;margin:14px 0 6px;color:#000}#pr table{width:100%;border-collapse:collapse;page-break-inside:auto}#pr tr{page-break-inside:avoid}
  #pr th,#pr td{border:1px solid #888;padding:4px 6px;color:#000;position:static;background:#fff;font-size:12.5px}}
@@ -148,7 +148,7 @@ const scope=()=>R.filter(r=>(st.fy=='all'||fy(r.date)==st.fy)&&(st.q=='all'||qt(
 const stOK=(r,f)=>f=='all'||r.status==f||(f=='จำหน่ายแล้ว'&&r.status!=S[0]);
 const hit=(r,q)=>!q||[r.no,r.name,r.address].join(' ').toLowerCase().includes(q.toLowerCase());
 const opts=(l,v,all)=>(all?'<option value="all">'+all+'</option>':'')+l.map(x=>'<option '+(v==x?'selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>').join('');
-const LOGO='<svg width="96%" height="96%" viewBox="76 30 810 810" aria-hidden="true"><circle cx="481" cy="435" r="383" fill="#e6f5f3"/><circle cx="481" cy="435" r="355" fill="none" stroke="#087f82" stroke-width="15"/><g fill="#23a5a0" stroke="#087f82" stroke-width="20"><path d="M408 240C422 240 431 256 431 285V455C431 490 435 510 435 545C435 612 372 655 316 655C258 655 231 605 231 550C231 420 340 240 408 240Z"/><path transform="matrix(-1 0 0 1 962 0)" d="M408 240C422 240 431 256 431 285V455C431 490 435 510 435 545C435 612 372 655 316 655C258 655 231 605 231 550C231 420 340 240 408 240Z"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="25"><path stroke="#fff" d="M328 553L382 462L327 442M634 553L580 462L635 442"/><path stroke="#087f82" d="M481 197V367L383 463M481 367L579 463"/></g><circle cx="703" cy="226" r="100" fill="#fff"/><path fill="#e36b56" d="M679 160h48v42h42v48h-42v42h-48v-42h-42v-48h42z"/></svg>';
+const LOGO='<svg width="100%" height="100%" viewBox="76 30 810 810" aria-hidden="true"><circle cx="481" cy="435" r="383" fill="#e6f5f3"/><circle cx="481" cy="435" r="355" fill="none" stroke="#087f82" stroke-width="15"/><g fill="#23a5a0" stroke="#087f82" stroke-width="20"><path d="M408 240C422 240 431 256 431 285V455C431 490 435 510 435 545C435 612 372 655 316 655C258 655 231 605 231 550C231 420 340 240 408 240Z"/><path transform="matrix(-1 0 0 1 962 0)" d="M408 240C422 240 431 256 431 285V455C431 490 435 510 435 545C435 612 372 655 316 655C258 655 231 605 231 550C231 420 340 240 408 240Z"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="25"><path stroke="#fff" d="M328 553L382 462L327 442M634 553L580 462L635 442"/><path stroke="#087f82" d="M481 197V367L383 463M481 367L579 463"/></g><circle cx="703" cy="226" r="100" fill="#fff"/><path fill="#e36b56" d="M679 160h48v42h42v48h-42v42h-48v-42h-42v-48h42z"/></svg>';
 const isD=k=>k=='date'||k=='dc'||k=='appt';
 const sp=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
 const modalOpen=()=>!!$('modal').innerHTML;
@@ -162,7 +162,7 @@ function toast(m,undo,er){clearTimeout(tt);let e=$('toast');if(!e){e=document.cr
  tt=setTimeout(()=>e.remove(),undo?15000:5000)}
 
 // ---------- เข้าสู่ระบบ ----------
-function gate(msg){$('modal').innerHTML='';$('app').innerHTML='<div class="login"><form id="pf"><div style="display:flex;justify-content:center"><div class="logo" style="width:104px;height:104px;border-radius:24px;border:1px solid var(--bd)">'+LOGO+'</div></div><h1>ระบบติดตามผู้ป่วยวัณโรค</h1><div class="note">คลินิกวัณโรค รพช.ศรีสาคร</div>'+
+function gate(msg){$('modal').innerHTML='';$('app').innerHTML='<div class="login"><form id="pf"><div style="display:flex;justify-content:center"><div class="logo" style="width:104px;height:104px">'+LOGO+'</div></div><h1>ระบบติดตามผู้ป่วยวัณโรค</h1><div class="note">คลินิกวัณโรค รพช.ศรีสาคร</div>'+
  '<label>อีเมลหรือชื่อผู้ใช้<input id="lu_" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email"></label>'+
  '<label>รหัสผ่าน<div class="pw"><input id="lp" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="eye">แสดง</button></div></label>'+
  '<div class="err" id="pe" role="alert"></div><button class="p" id="pb">เข้าสู่ระบบ</button><div class="note">ลืมรหัสผ่านหรือยังไม่มีบัญชี กรุณาติดต่อผู้ดูแลระบบ</div></form></div>';
